@@ -46,7 +46,7 @@ import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun OnboardingScreen(
-    onGoogleSignInClick: () -> Unit
+    onContinueClicked: () -> Unit
 ) {
     val pages = listOf(
         OnboardingPage(
@@ -96,7 +96,7 @@ fun OnboardingScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 4. Сам слайдер
+
         HorizontalPager(
             state = pagerState,
             modifier = Modifier
@@ -107,7 +107,7 @@ fun OnboardingScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxSize()
             ) {
-                // Здесь будет картинка. Пока просто заглушка-квадрат.
+
                 Image(
                     painter = painterResource(pages[position].imageRes),
                     contentDescription = pages[position].title,
@@ -128,7 +128,7 @@ fun OnboardingScreen(
 
         Spacer(modifier = Modifier.height(48.dp))
 
-        // 5. Индикаторы страниц (точки)
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center
@@ -138,12 +138,11 @@ fun OnboardingScreen(
                 Box(
                     modifier = Modifier
                         .padding(4.dp)
-                        .size(12.dp) // Сделали чуть крупнее для мышки
+                        .size(12.dp)
                         .clip(CircleShape)
                         .background(color)
-                        .clickable { // Делаем точку кликабельной
+                        .clickable {
                             coroutineScope.launch {
-                                // Запускаем плавную анимацию к нужной странице
                                 pagerState.animateScrollToPage(iteration)
                             }
                         }
@@ -153,9 +152,9 @@ fun OnboardingScreen(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // 6. Главная кнопка
+
         Button(
-            onClick = { onGoogleSignInClick() },
+            onClick = onContinueClicked,
             modifier = Modifier
                 .width(266.dp)
                 .height(56.dp),
