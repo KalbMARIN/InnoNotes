@@ -1,0 +1,281 @@
+package com.belonozhko.notetakingapp.ui.main
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FabPosition
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import notetakingapp.shared.generated.resources.Res
+import notetakingapp.shared.generated.resources.ic_notes
+import notetakingapp.shared.generated.resources.ic_settings
+import org.jetbrains.compose.resources.painterResource
+
+// Временная модель данных для наших моковых папок
+data class FolderMock(val title: String, val count: Int, val color: Color)
+
+object FolderConfig {
+    val backgroundColor = Color.White
+    val cornerRadius = 24.dp
+}
+
+@Composable
+fun MainScreen() {
+    Scaffold(
+        containerColor = Color(0xFFF5F5F9),
+        floatingActionButtonPosition = FabPosition.Center,
+        floatingActionButton = {
+            val primaryShadowColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+
+            FloatingActionButton(
+                onClick = { /* TODO: Переход на создание заметки */ },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = Color.White,
+                shape = RoundedCornerShape(16.dp),
+                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp),
+                modifier = Modifier
+                    .zIndex(1f)
+                    .offset(y = 44.dp)
+                    .size(56.dp)
+                    .shadow(
+                        elevation = 12.dp,
+                        shape = RoundedCornerShape(16.dp),
+                        spotColor = primaryShadowColor,
+                        ambientColor = primaryShadowColor
+                    )
+
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = "Добавить", modifier = Modifier.size(28.dp))
+            }
+        },
+        bottomBar = {
+            Surface(
+                color = Color.White,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp,
+                shape = RoundedCornerShape(24.dp),
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 16.dp)
+                    .navigationBarsPadding()
+                    .shadow(
+                        elevation = 16.dp,
+                        shape = RoundedCornerShape(24.dp),
+                        spotColor = Color.Black.copy(alpha = 0.2f),
+                        ambientColor = Color.Black.copy(alpha = 0.04f)
+                    )
+                    .fillMaxWidth()
+                    .height(64.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 64.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = { /* TODO */ }) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_notes),
+                            contentDescription = null,
+                            tint = Color(0xFF1E1E2D),
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(56.dp))
+
+                    IconButton(onClick = { /* TODO */ }) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_settings),
+                            contentDescription = null,
+                            tint = Color(0xFFC4C4D4),
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+            }
+        }
+    ) { paddingValues ->
+
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+        ) {
+            MainHeader()
+            FoldersGrid()
+        }
+    }
+}
+
+@Composable
+fun MainHeader() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 24.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column {
+            Text(
+                text = "Добро пожаловать, Георгий!",
+                color = Color(0xFF9E9EAE),
+                fontSize = 14.sp
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Мои заметки",
+                fontWeight = FontWeight.Bold,
+                fontSize = 24.sp,
+                color = Color(0xFF1E1E2D)
+            )
+        }
+
+
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.LightGray)
+        )
+    }
+}
+
+@Composable
+fun FoldersGrid() {
+
+    val mockFolders = listOf(
+        FolderMock("Лайвкодинг", 30, Color(0xFFFFD6E5)),
+        FolderMock("Теория", 102, Color(0xFFD6FFDE)),
+        FolderMock("Архитектура", 300, Color(0xFFD6D6FF)),
+        FolderMock("Проекты", 201, Color(0xFFFFFAD6))
+    )
+
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        contentPadding = PaddingValues(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxSize()
+    ) {
+        items(mockFolders) { folder ->
+            FolderCardPlaceholder(folder)
+        }
+    }
+}
+
+@Composable
+fun FolderCardPlaceholder(folder: FolderMock) {
+    val primaryThemeColor = MaterialTheme.colorScheme.primary
+
+    val semiTransparentPrimary = primaryThemeColor.copy(alpha = 0.05f)
+    val shadowColor = primaryThemeColor.copy(alpha = 0.15f)
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(1f)
+    ) {
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = (-8).dp, y = 12.dp)
+                .size(100.dp)
+                .background(semiTransparentPrimary, RoundedCornerShape(10.dp))
+        )
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = (-16).dp, y = 8.dp)
+                .size(100.dp)
+                .rotate(-10f)
+                .background(semiTransparentPrimary, RoundedCornerShape(10.dp))
+        )
+
+
+        Card(
+            shape = FolderShape(),
+            colors = CardDefaults.cardColors(containerColor = FolderConfig.backgroundColor),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .shadow(
+                    elevation = 24.dp,
+                    shape = FolderShape(),
+                    spotColor = shadowColor,
+                    ambientColor = shadowColor
+                )
+                .clip(FolderShape())
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp)
+            ) {
+
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(CircleShape)
+                        .background(folder.color)
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = folder.title,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = Color(0xFF1E1E2D)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "${folder.count} Заметок",
+                    color = Color.Gray,
+                    fontSize = 12.sp
+                )
+            }
+        }
+    }
+}
+
