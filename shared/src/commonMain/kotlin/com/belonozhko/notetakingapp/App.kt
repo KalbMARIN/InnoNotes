@@ -8,7 +8,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.belonozhko.notetakingapp.theme.AppTheme
 import com.belonozhko.notetakingapp.ui.Screen
-import com.belonozhko.notetakingapp.ui.maim.MainScreen
+import com.belonozhko.notetakingapp.ui.main.MainScreen
 import com.belonozhko.notetakingapp.ui.onboarding.OnboardingScreen
 
 @Composable
