@@ -81,7 +81,7 @@ fun OnboardingScreen(
         Text(
             text = buildAnnotatedString {
                 append("Добро пожаловать\nв ")
-                withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.primary)) { // Фиолетовый цвет "Inno"
+                withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.primary)) {
                     append("Inno")
                 }
                 withStyle(style = SpanStyle(color = Color.Black)) {

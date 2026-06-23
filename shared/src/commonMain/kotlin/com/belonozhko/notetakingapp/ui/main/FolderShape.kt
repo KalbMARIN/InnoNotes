@@ -17,21 +17,21 @@ class FolderShape : Shape {
     ): Outline {
         return Outline.Generic(
             Path().apply {
+                val baseWidthPx = with(density) { 160.dp.toPx() }
 
-                val cornerRadius = with(density) { FolderConfig.cornerRadius.toPx() }
-                val cutoutDrop = with(density) { 32.dp.toPx() }
-                val curveWidth = with(density) { 60.dp.toPx() }
+                val scale = size.width / baseWidthPx
+
+                val cornerRadius = with(density) { FolderConfig.cornerRadius.toPx() } * scale
+                val cutoutDrop = with(density) { 32.dp.toPx() } * scale
+                val curveWidth = with(density) { 60.dp.toPx() } * scale
 
                 val tabWidth = size.width * 0.4f
                 val w = size.width
                 val h = size.height
 
-
                 moveTo(cornerRadius, 0f)
 
-
                 lineTo(tabWidth, 0f)
-
 
                 cubicTo(
                     x1 = tabWidth + curveWidth * 0.8f, y1 = 0f,
@@ -63,7 +63,6 @@ class FolderShape : Shape {
                     sweepAngleDegrees = 90f,
                     forceMoveTo = false
                 )
-
 
                 lineTo(0f, cornerRadius)
                 arcTo(
