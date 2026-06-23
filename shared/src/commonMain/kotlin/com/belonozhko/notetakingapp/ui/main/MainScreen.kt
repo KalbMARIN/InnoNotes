@@ -1,8 +1,10 @@
 package com.belonozhko.notetakingapp.ui.main
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -50,7 +52,7 @@ import notetakingapp.shared.generated.resources.ic_notes
 import notetakingapp.shared.generated.resources.ic_settings
 import org.jetbrains.compose.resources.painterResource
 
-// Временная модель данных для наших моковых папок
+
 data class FolderMock(val title: String, val count: Int, val color: Color)
 
 object FolderConfig {
@@ -59,7 +61,9 @@ object FolderConfig {
 }
 
 @Composable
-fun MainScreen() {
+fun MainScreen(
+    onFolderClick: () -> Unit
+) {
     Scaffold(
         containerColor = Color(0xFFF5F5F9),
         floatingActionButtonPosition = FabPosition.Center,
@@ -84,7 +88,11 @@ fun MainScreen() {
                     )
 
             ) {
-                Icon(Icons.Filled.Add, contentDescription = "Добавить", modifier = Modifier.size(28.dp))
+                Icon(
+                    Icons.Filled.Add,
+                    contentDescription = "Добавить",
+                    modifier = Modifier.size(28.dp)
+                )
             }
         },
         bottomBar = {
@@ -136,15 +144,15 @@ fun MainScreen() {
             }
         }
     ) { paddingValues ->
-
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
             MainHeader()
-            FoldersGrid()
+            FoldersGrid(
+                onFolderClick = onFolderClick
+            )
         }
     }
 }
@@ -184,7 +192,9 @@ fun MainHeader() {
 }
 
 @Composable
-fun FoldersGrid() {
+fun FoldersGrid(
+    onFolderClick: () -> Unit
+) {
 
     val mockFolders = listOf(
         FolderMock("Лайвкодинг", 30, Color(0xFFFFD6E5)),
@@ -201,39 +211,49 @@ fun FoldersGrid() {
         modifier = Modifier.fillMaxSize()
     ) {
         items(mockFolders) { folder ->
-            FolderCardPlaceholder(folder)
+            FolderCardPlaceholder(
+                folder = folder,
+                onFolderClick = onFolderClick
+            )
         }
     }
 }
 
 @Composable
-fun FolderCardPlaceholder(folder: FolderMock) {
+fun FolderCardPlaceholder(
+    folder: FolderMock,
+    onFolderClick: () -> Unit
+) {
     val primaryThemeColor = MaterialTheme.colorScheme.primary
 
     val semiTransparentPrimary = primaryThemeColor.copy(alpha = 0.05f)
     val shadowColor = primaryThemeColor.copy(alpha = 0.15f)
 
-    Box(
+
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
     ) {
 
+        val scale = maxWidth.value / 160f
+
         Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .offset(x = (-8).dp, y = 12.dp)
-                .size(100.dp)
-                .background(semiTransparentPrimary, RoundedCornerShape(10.dp))
+                // 3. Умножаем наши фиксированные отступы и размеры на scale
+                .offset(x = (-8 * scale).dp, y = (12 * scale).dp)
+                .size((100 * scale).dp)
+                .background(semiTransparentPrimary, RoundedCornerShape(10))
         )
 
         Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .offset(x = (-16).dp, y = 8.dp)
-                .size(100.dp)
+                .offset(x = (-16 * scale).dp, y = (8 * scale).dp)
+                .size((100 * scale).dp)
                 .rotate(-10f)
-                .background(semiTransparentPrimary, RoundedCornerShape(10.dp))
+                .background(semiTransparentPrimary, RoundedCornerShape(10))
         )
 
 
@@ -244,20 +264,21 @@ fun FolderCardPlaceholder(folder: FolderMock) {
             modifier = Modifier
                 .fillMaxSize()
                 .shadow(
-                    elevation = 24.dp,
+                    elevation = (24 * scale).dp, // Тень тоже можно немного заскейлить
                     shape = FolderShape(),
                     spotColor = shadowColor,
                     ambientColor = shadowColor
                 )
                 .clip(FolderShape())
+                .clickable { onFolderClick() }
         ) {
             Column(
-                modifier = Modifier.padding(24.dp)
+                modifier = Modifier.padding((24 * scale).dp)
             ) {
 
                 Box(
                     modifier = Modifier
-                        .size(52.dp)
+                        .size((52 * scale).dp)
                         .clip(CircleShape)
                         .background(folder.color)
                 )
