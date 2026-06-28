@@ -1,4 +1,4 @@
-package com.belonozhko.notetakingapp.ui.onboarding
+package com.belonozhko.notetakingapp.presentation.ui.onboarding
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

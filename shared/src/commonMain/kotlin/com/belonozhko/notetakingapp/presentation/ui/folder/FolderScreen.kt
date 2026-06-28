@@ -1,4 +1,4 @@
-package com.belonozhko.notetakingapp.ui.folder
+package com.belonozhko.notetakingapp.presentation.ui.folder
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background

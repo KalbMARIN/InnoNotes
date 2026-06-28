@@ -1,4 +1,4 @@
-package com.belonozhko.notetakingapp.theme
+package com.belonozhko.notetakingapp.presentation.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme

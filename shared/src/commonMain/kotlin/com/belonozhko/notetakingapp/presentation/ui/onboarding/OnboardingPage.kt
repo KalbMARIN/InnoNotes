@@ -1,4 +1,4 @@
-package com.belonozhko.notetakingapp.ui.onboarding
+package com.belonozhko.notetakingapp.presentation.ui.onboarding
 
 import org.jetbrains.compose.resources.DrawableResource
 

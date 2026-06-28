@@ -6,11 +6,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
-import com.belonozhko.notetakingapp.theme.AppTheme
-import com.belonozhko.notetakingapp.ui.Screen
-import com.belonozhko.notetakingapp.ui.folder.FolderScreen
-import com.belonozhko.notetakingapp.ui.main.MainScreen
-import com.belonozhko.notetakingapp.ui.onboarding.OnboardingScreen
+import com.belonozhko.notetakingapp.presentation.theme.AppTheme
+import com.belonozhko.notetakingapp.presentation.ui.Screen
+import com.belonozhko.notetakingapp.presentation.ui.folder.FolderScreen
+import com.belonozhko.notetakingapp.presentation.ui.main.MainScreen
+import com.belonozhko.notetakingapp.presentation.ui.onboarding.OnboardingScreen
 
 @Composable
 @Preview
@@ -32,7 +32,6 @@ fun App() {
                 entry<Screen.Main> {
                     MainScreen(
                         onFolderClick = {
-                            // Добавляем экран папки поверх главной
                             backStack.add(Screen.FolderDetails)
                         }
                     )
@@ -40,7 +39,6 @@ fun App() {
                 entry<Screen.FolderDetails> {
                     FolderScreen(
                         onBackClick = {
-                            // Удаляем последний экран из стека (возвращаемся назад)
                             if (backStack.size > 1) {
                                 backStack.removeAt(backStack.lastIndex)
                             }
