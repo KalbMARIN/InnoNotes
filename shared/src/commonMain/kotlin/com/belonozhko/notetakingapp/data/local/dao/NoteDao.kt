@@ -8,19 +8,21 @@ import androidx.room.Query
 import com.belonozhko.notetakingapp.data.local.entity.NoteEntity
 import kotlinx.coroutines.flow.Flow
 
-/**
- * DAO — интерфейс доступа к данным. Room сгенерирует реализацию через KSP.
- * Дальше работаешь так: получаешь dao из AppDatabase и вызываешь методы
- * из репозитория или ViewModel.
- */
 @Dao
 interface NoteDao {
-    @Query("SELECT * FROM notes ORDER BY updatedAt DESC")
-    fun observeAll(): Flow<List<NoteEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsert(note: NoteEntity): Long
+    suspend fun insertNote(note: NoteEntity)
+
+    @Query("SELECT * FROM notes WHERE folderId = :folderId ORDER BY updatedAt DESC")
+    fun getNotesByFolder(folderId: Long): Flow<List<NoteEntity>>
+
+    @Query("SELECT * FROM notes WHERE id = :id")
+    suspend fun getNoteById(id: Long): NoteEntity?
 
     @Delete
-    suspend fun delete(note: NoteEntity)
+    suspend fun deleteNote(note: NoteEntity)
+
+    @Query("DELETE FROM notes WHERE id = :id")
+    suspend fun deleteNoteById(id: Long)
 }

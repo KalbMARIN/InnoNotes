@@ -4,10 +4,6 @@ import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-/**
- * Android: Room нужен Context для пути к файлу БД в internal storage.
- * Context передаётся через DatabaseContextHolder — вызывается в MainActivity до init().
- */
 object DatabaseContextHolder {
     lateinit var applicationContext: Context
         private set

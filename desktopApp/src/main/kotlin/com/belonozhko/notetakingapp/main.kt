@@ -13,7 +13,7 @@ fun main() = application {
     AppDatabaseHolder.init(createAppDatabase())
 
     val state = rememberWindowState(
-        size = DpSize(1200.dp, 800.dp)
+        size = DpSize(600.dp, 1200.dp)
     )
     Window(
         onCloseRequest = ::exitApplication,

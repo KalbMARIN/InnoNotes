@@ -1,4 +1,4 @@
-package com.belonozhko.notetakingapp.ui.main
+package com.belonozhko.notetakingapp.presentation.ui.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

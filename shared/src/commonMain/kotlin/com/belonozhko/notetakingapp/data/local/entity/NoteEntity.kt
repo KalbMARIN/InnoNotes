@@ -2,17 +2,29 @@ package com.belonozhko.notetakingapp.data.local.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import androidx.room.ForeignKey
+import androidx.room.Index
 
-/**
- * Сущность Room — описание таблицы в БД.
- * Все @Entity, @Dao и @Database живут в commonMain модуля shared,
- * чтобы один и тот же код работал на Android и Desktop.
- */
-@Entity(tableName = "notes")
+
+
+@Entity(
+    tableName = "notes",
+    foreignKeys = [
+        ForeignKey(
+            entity = FolderEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["folderId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index(value = ["folderId"])]
+)
 data class NoteEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
+    val folderId: Long,
     val title: String,
     val content: String,
-    val updatedAt: Long,
+    val createdAt: Long,
+    val updatedAt: Long
 )

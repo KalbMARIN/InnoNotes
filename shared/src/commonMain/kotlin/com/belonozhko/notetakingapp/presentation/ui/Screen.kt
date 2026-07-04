@@ -1,4 +1,4 @@
-package com.belonozhko.notetakingapp.ui
+package com.belonozhko.notetakingapp.presentation.ui
 
 sealed class Screen {
     data object Onboarding : Screen()
