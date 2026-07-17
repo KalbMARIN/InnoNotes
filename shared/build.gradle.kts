@@ -48,6 +48,10 @@ kotlin {
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.kotlinx.coroutines.core)
+            // Ядро Koin
+            implementation(libs.koin.core)
+            // Поддержка ViewModels для Compose Multiplatform
+            implementation(libs.koin.compose.viewmodel)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
