@@ -16,6 +16,7 @@ import com.belonozhko.notetakingapp.domain.usecase.note.GetNoteByIdUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.GetNotesByFolderUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.InsertNoteUseCase
 import com.belonozhko.notetakingapp.presentation.folder_list.FolderViewModel
+import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailViewModel
 import com.belonozhko.notetakingapp.presentation.note_list.NoteListViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -53,6 +54,15 @@ val presentationModule = module {
             insertNoteUseCase = get(),
             deleteNoteUseCase = get(),
             folderId = folderId
+        )
+    }
+
+    viewModel { (folderId: Long, noteId: Long?) ->
+        NoteDetailViewModel(
+            getNoteByIdUseCase = get(),
+            insertNoteUseCase = get(),
+            folderId = folderId,
+            noteId = noteId
         )
     }
 }
