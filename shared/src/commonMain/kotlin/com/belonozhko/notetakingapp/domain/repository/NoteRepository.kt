@@ -1,17 +1,17 @@
 package com.belonozhko.notetakingapp.domain.repository
 
-import com.belonozhko.notetakingapp.data.local.entity.NoteEntity
+import com.belonozhko.notetakingapp.domain.model.Note
 import kotlinx.coroutines.flow.Flow
 
 interface NoteRepository {
 
-    fun getNotesByFolder(folderId: Long): Flow<List<NoteEntity>>
+    fun getNotesByFolder(folderId: Long): Flow<List<Note>>
 
-    suspend fun getNoteById(id: Long): NoteEntity?
+    suspend fun getNoteById(id: Long): Note?
 
-    suspend fun insertNote(note: NoteEntity)
+    suspend fun insertNote(note: Note)
 
-    suspend fun deleteNote(note: NoteEntity)
+    suspend fun deleteNote(note: Note)
 
     suspend fun deleteNoteById(id: Long)
 }
