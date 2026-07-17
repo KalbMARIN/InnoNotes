@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -45,19 +46,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.belonozhko.notetakingapp.presentation.model.NoteUiModel
+import com.belonozhko.notetakingapp.presentation.note_list.NoteListState
 
-data class NoteMock(
-    val id: String,
-    val title: String,
-    val content: String,
-    val date: String,
-    val imageUrl: String? = null,
-    val isLocked: Boolean = false
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FolderScreen(onBackClick: () -> Unit) {
+fun FolderScreen(
+    state: NoteListState,
+    onBackClick: () -> Unit,
+    onNoteClick: (Long) -> Unit,
+    onAddNoteClick: () -> Unit
+) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -105,13 +105,14 @@ fun FolderScreen(onBackClick: () -> Unit) {
         ) {
             item {
                 AddNoteCard(
-                    onClick = {
-                        /* TODO: Переход на экран создания самой заметки */
-                    }
+                    onClick = onAddNoteClick
                 )
             }
-            items(mockNotes.size) { index ->
-                NoteCard(note = mockNotes[index])
+            items(state.notes) { note ->
+                NoteCard(
+                    note = note,
+                    onClick = { onNoteClick(note.id) }
+                )
             }
         }
 
@@ -178,7 +179,10 @@ fun AddNoteCard(onClick: () -> Unit) {
 }
 
 @Composable
-fun NoteCard(note: NoteMock) {
+fun NoteCard(
+    note: NoteUiModel,
+    onClick: () -> Unit
+) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val shadowColor = primaryColor.copy(alpha = 0.15f)
 
@@ -191,7 +195,7 @@ fun NoteCard(note: NoteMock) {
                 spotColor = shadowColor,
                 ambientColor = shadowColor
             )
-            .clickable { /* TODO: Открыть заметку для редактирования */ },
+            .clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
@@ -217,17 +221,17 @@ fun NoteCard(note: NoteMock) {
                 overflow = TextOverflow.Ellipsis
             )
 
-            // 3. Картинка (если есть в моковых данных)
-            if (note.imageUrl != null) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(100.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFFE0E0E0))
-                )
-            }
+//            // 3. Картинка (если есть в моковых данных)
+//            if (note.imageUrl != null) {
+//                Spacer(modifier = Modifier.height(12.dp))
+//                Box(
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .height(100.dp)
+//                        .clip(RoundedCornerShape(8.dp))
+//                        .background(Color(0xFFE0E0E0))
+//                )
+//            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -237,57 +241,20 @@ fun NoteCard(note: NoteMock) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = note.date,
+                    text = "22.09.2022", // TODO: Добавить форматированную дату в NoteUiModel
                     fontSize = 12.sp,
                     color = Color(0xFFA0A0B0)
                 )
 
-                if (note.isLocked) {
-                    Icon(
-                        imageVector = Icons.Default.Lock,
-                        contentDescription = "Заблокировано",
-                        tint = Color(0xFFA0A0B0),
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
+//                if (note.isLocked) {
+//                    Icon(
+//                        imageVector = Icons.Default.Lock,
+//                        contentDescription = "Заблокировано",
+//                        tint = Color(0xFFA0A0B0),
+//                        modifier = Modifier.size(16.dp)
+//                    )
+//                }
             }
         }
     }
 }
-
-// Сам список заметок
-val mockNotes = listOf(
-    NoteMock(
-        id = "1",
-        title = "The beginning...",
-        content = "This is where your note will be. It'll be housed here. You'll save your note here. Type your memories here. Write down your thoughts.",
-        date = "22.09.2022"
-    ),
-    NoteMock(
-        id = "2",
-        title = "The job hard...",
-        content = "For athletes, high altitude produces two contradictory effects on performance...",
-        date = "22.09.2022"
-    ),
-    NoteMock(
-        id = "3",
-        title = "Dear desig...",
-        content = "First published 11th June 2015. Revised and updated 23rd June 2022. Everyone should have a space to sit outside in the summer.",
-        date = "22.09.2022",
-        isLocked = true
-    ),
-    NoteMock(
-        id = "4",
-        title = "Note.d",
-        content = "I'm a research-focused UX Designer & Writer. I love working with small and medium-scale businesses...",
-        date = "22.09.2022",
-        imageUrl = "https://example.com/image.png", // Имитация картинки
-        isLocked = true
-    ),
-    NoteMock(
-        id = "5",
-        title = "Best day ev...",
-        content = "Physical space is often conceived in three linear dimensions, although modern physi...",
-        date = "22.09.2022"
-    )
-)

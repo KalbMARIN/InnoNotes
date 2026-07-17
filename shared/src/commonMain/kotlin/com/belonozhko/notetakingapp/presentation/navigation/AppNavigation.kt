@@ -13,9 +13,12 @@ import androidx.navigation.navArgument
 import com.belonozhko.notetakingapp.presentation.folder_list.FolderViewModel
 import com.belonozhko.notetakingapp.presentation.note_list.NoteListViewModel
 import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailViewModel
+import com.belonozhko.notetakingapp.presentation.ui.folder.FolderScreen
+import com.belonozhko.notetakingapp.presentation.ui.main.MainScreen
 
 
 import com.belonozhko.notetakingapp.presentation.ui.note_detail.NoteDetailScreen
+import com.belonozhko.notetakingapp.presentation.ui.onboarding.OnboardingScreen
 
 
 import org.koin.compose.viewmodel.koinViewModel
@@ -27,57 +30,56 @@ fun AppNavigation() {
 
     NavHost(
         navController = navController,
-        startDestination = Screen.Main.route // Запускаем приложение с главного экрана
+        startDestination = Screen.Onboarding.route
     ) {
+        composable(route = Screen.Onboarding.route) {
+            OnboardingScreen(
+                onContinueClicked = {
+                    navController.navigate(Screen.Main.route) {
+                        popUpTo(Screen.Onboarding.route) { inclusive = true }
+                    }
+                }
+            )
+        }
 
-        // 1. Экран Main (Список папок)
         composable(route = Screen.Main.route) {
             val viewModel = koinViewModel<FolderViewModel>()
             val state by viewModel.state.collectAsState()
 
-            // TODO: Раскомментировать, когда напишем MainScreen
-            /*
+
             MainScreen(
                 state = state,
-                onAddFolder = viewModel::addFolder,
-                onDeleteFolder = viewModel::deleteFolder,
                 onFolderClick = { folderId ->
-                    // Переходим на экран Folder и передаем ID папки
                     navController.navigate(Screen.Folder.createRoute(folderId))
-                }
+                },
+                onAddFolderClick = { name -> viewModel.addFolder(name) }
             )
-            */
         }
 
-        // 2. Экран Folder (Список заметок в конкретной папке)
         composable(
             route = Screen.Folder.route,
             arguments = listOf(navArgument("folderId") { type = NavType.LongType })
         ) { backStackEntry ->
             val folderId = backStackEntry.savedStateHandle.get<Long>("folderId") ?: 0L
 
-            // Koin создает ВьюМодель и прокидывает туда folderId
             val viewModel = koinViewModel<NoteListViewModel>(
                 parameters = { parametersOf(folderId) }
             )
             val state by viewModel.state.collectAsState()
 
-            // TODO: Раскомментировать, когда напишем FolderScreen
-            /*
+
             FolderScreen(
                 state = state,
                 onNoteClick = { noteId ->
                     navController.navigate(Screen.NoteDetail.createRoute(folderId, noteId))
                 },
-                onCreateNoteClick = {
-                    navController.navigate(Screen.NoteDetail.createRoute(folderId, null))
+                onAddNoteClick = {
+                    navController.navigate(Screen.NoteDetail.createRoute(folderId, -1L))
                 },
                 onBackClick = { navController.popBackStack() }
             )
-            */
         }
 
-        // 3. Экран NoteDetail (Редактор) — тут уже всё готово!
         composable(
             route = Screen.NoteDetail.route,
             arguments = listOf(

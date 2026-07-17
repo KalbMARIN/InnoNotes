@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FabPosition
@@ -33,10 +34,16 @@ import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,11 +54,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import com.belonozhko.notetakingapp.presentation.folder_list.FolderListState
+import com.belonozhko.notetakingapp.presentation.model.FolderUiModel
 import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.ic_notes
 import notetakingapp.shared.generated.resources.ic_settings
 import org.jetbrains.compose.resources.painterResource
-
 
 
 object FolderConfig {
@@ -61,16 +69,59 @@ object FolderConfig {
 
 @Composable
 fun MainScreen(
-    onFolderClick: () -> Unit
+    state: FolderListState,
+    onFolderClick: (Long) -> Unit,
+    onAddFolderClick: (String) -> Unit
 ) {
+    var showAddDialog by remember { mutableStateOf(false) }
+    var newFolderName by remember { mutableStateOf("") }
+
+    if (showAddDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showAddDialog = false
+                newFolderName = ""
+            },
+            title = { Text("Новая папка") },
+            text = {
+                OutlinedTextField(
+                    value = newFolderName,
+                    onValueChange = { newFolderName = it },
+                    label = { Text("Имя папки") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (newFolderName.isNotBlank()) {
+                        onAddFolderClick(newFolderName)
+                        showAddDialog = false
+                        newFolderName = ""
+                    }
+                }) {
+                    Text("Создать")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showAddDialog = false
+                    newFolderName = ""
+                }) {
+                    Text("Отмена")
+                }
+            }
+        )
+    }
+
     Scaffold(
-        containerColor = Color(0xFFF5F5F9),
+        containerColor = MaterialTheme.colorScheme.background,
         floatingActionButtonPosition = FabPosition.Center,
         floatingActionButton = {
             val primaryShadowColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
 
             FloatingActionButton(
-                onClick = { /* TODO: Переход на создание заметки */ },
+                onClick = { showAddDialog = true },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = Color.White,
                 shape = RoundedCornerShape(16.dp),
@@ -124,7 +175,7 @@ fun MainScreen(
                         Icon(
                             painter = painterResource(Res.drawable.ic_notes),
                             contentDescription = null,
-                            tint = Color(0xFF1E1E2D),
+                            tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -150,6 +201,7 @@ fun MainScreen(
         ) {
             MainHeader()
             FoldersGrid(
+                folders = state.folders,
                 onFolderClick = onFolderClick
             )
         }
@@ -192,15 +244,16 @@ fun MainHeader() {
 
 @Composable
 fun FoldersGrid(
-    onFolderClick: () -> Unit
+    folders: List<FolderUiModel>,
+    onFolderClick: (Long) -> Unit
 ) {
 
-    val mockFolders = listOf(
-        FolderMock("Лайвкодинг", 30, Color(0xFFFFD6E5)),
-        FolderMock("Теория", 102, Color(0xFFD6FFDE)),
-        FolderMock("Архитектура", 300, Color(0xFFD6D6FF)),
-        FolderMock("Проекты", 201, Color(0xFFFFFAD6))
-    )
+//    val mockFolders = listOf(
+//        FolderMock("Лайвкодинг", 30, Color(0xFFFFD6E5)),
+//        FolderMock("Теория", 102, Color(0xFFD6FFDE)),
+//        FolderMock("Архитектура", 300, Color(0xFFD6D6FF)),
+//        FolderMock("Проекты", 201, Color(0xFFFFFAD6))
+//    )
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -209,10 +262,10 @@ fun FoldersGrid(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.fillMaxSize()
     ) {
-        items(mockFolders) { folder ->
+        items(folders) { folder ->
             FolderCardPlaceholder(
                 folder = folder,
-                onFolderClick = onFolderClick
+                onFolderClick = { onFolderClick(folder.id) }
             )
         }
     }
@@ -220,13 +273,18 @@ fun FoldersGrid(
 
 @Composable
 fun FolderCardPlaceholder(
-    folder: FolderMock,
+    folder: FolderUiModel,
     onFolderClick: () -> Unit
 ) {
     val primaryThemeColor = MaterialTheme.colorScheme.primary
 
     val semiTransparentPrimary = primaryThemeColor.copy(alpha = 0.05f)
     val shadowColor = primaryThemeColor.copy(alpha = 0.15f)
+
+    val cardColors = listOf(
+        Color(0xFFFFD6E5), Color(0xFFD6FFDE), Color(0xFFD6D6FF), Color(0xFFFFFAD6)
+    )
+    val folderColor = cardColors[(folder.id % cardColors.size).toInt()]
 
 
     BoxWithConstraints(
@@ -240,7 +298,6 @@ fun FolderCardPlaceholder(
         Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                // 3. Умножаем наши фиксированные отступы и размеры на scale
                 .offset(x = (-8 * scale).dp, y = (12 * scale).dp)
                 .size((100 * scale).dp)
                 .background(semiTransparentPrimary, RoundedCornerShape(10))
@@ -263,7 +320,7 @@ fun FolderCardPlaceholder(
             modifier = Modifier
                 .fillMaxSize()
                 .shadow(
-                    elevation = (24 * scale).dp, // Тень тоже можно немного заскейлить
+                    elevation = (24 * scale).dp,
                     shape = FolderShape(),
                     spotColor = shadowColor,
                     ambientColor = shadowColor
@@ -279,18 +336,18 @@ fun FolderCardPlaceholder(
                     modifier = Modifier
                         .size((52 * scale).dp)
                         .clip(CircleShape)
-                        .background(folder.color)
+                        .background(folderColor)
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
-                    text = folder.title,
+                    text = folder.name,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                     color = Color(0xFF1E1E2D)
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "${folder.count} Заметок",
+                    text = "Папка",
                     color = Color.Gray,
                     fontSize = 12.sp
                 )
