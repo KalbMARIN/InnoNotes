@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,6 +25,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailState
+import notetakingapp.shared.generated.resources.Res
+import notetakingapp.shared.generated.resources.content_desc_back
+import notetakingapp.shared.generated.resources.content_desc_save
+import notetakingapp.shared.generated.resources.error_empty_note_title
+import notetakingapp.shared.generated.resources.note_detail_label_content
+import notetakingapp.shared.generated.resources.note_detail_label_title
+import notetakingapp.shared.generated.resources.note_detail_title_edit
+import notetakingapp.shared.generated.resources.note_detail_title_new
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,12 +53,20 @@ fun NoteDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (state.originalCreatedAt == null) "Новая заметка" else "Редактирование") },
+                title = {
+                    Text(
+                        text = if (state.originalCreatedAt == null) {
+                            stringResource(Res.string.note_detail_title_new)
+                        } else {
+                            stringResource(Res.string.note_detail_title_edit)
+                        }
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Назад"
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(Res.string.content_desc_back)
                         )
                     }
                 }
@@ -59,7 +76,7 @@ fun NoteDetailScreen(
             FloatingActionButton(onClick = onSaveClick) {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = "Сохранить"
+                    contentDescription = stringResource(Res.string.content_desc_save)
                 )
             }
         }
@@ -81,7 +98,7 @@ fun NoteDetailScreen(
                 OutlinedTextField(
                     value = state.title,
                     onValueChange = onTitleChange,
-                    label = { Text("Заголовок") },
+                    label = { Text(stringResource(Res.string.note_detail_label_title)) },
                     singleLine = true,
                     isError = state.errorMessage != null,
                     modifier = Modifier.fillMaxWidth()
@@ -92,7 +109,7 @@ fun NoteDetailScreen(
                 OutlinedTextField(
                     value = state.content,
                     onValueChange = onContentChange,
-                    label = { Text("Текст заметки") },
+                    label = { Text(stringResource(Res.string.note_detail_label_content)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)

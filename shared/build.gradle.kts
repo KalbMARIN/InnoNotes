@@ -52,6 +52,7 @@ kotlin {
             implementation(libs.koin.core)
             // Поддержка ViewModels для Compose Multiplatform
             implementation(libs.koin.compose.viewmodel)
+            implementation(libs.navigation.compose)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

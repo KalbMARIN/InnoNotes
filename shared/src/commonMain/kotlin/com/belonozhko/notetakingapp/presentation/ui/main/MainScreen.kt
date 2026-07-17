@@ -53,7 +53,6 @@ import notetakingapp.shared.generated.resources.ic_settings
 import org.jetbrains.compose.resources.painterResource
 
 
-data class FolderMock(val title: String, val count: Int, val color: Color)
 
 object FolderConfig {
     val backgroundColor = Color.White

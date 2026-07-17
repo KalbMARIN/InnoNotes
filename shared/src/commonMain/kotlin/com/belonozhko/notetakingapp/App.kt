@@ -7,7 +7,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.belonozhko.notetakingapp.presentation.theme.AppTheme
-import com.belonozhko.notetakingapp.presentation.ui.Screen
+import com.belonozhko.notetakingapp.presentation.navigation.Screen
 import com.belonozhko.notetakingapp.presentation.ui.folder.FolderScreen
 import com.belonozhko.notetakingapp.presentation.ui.main.MainScreen
 import com.belonozhko.notetakingapp.presentation.ui.onboarding.OnboardingScreen

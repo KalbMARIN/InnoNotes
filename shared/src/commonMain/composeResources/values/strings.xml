@@ -1,4 +1,10 @@
 <resources>
     <string name="error_empty_folder_name">Имя папки не может быть пустым</string>
     <string name="error_empty_note_title">Заголовок заметки не может быть пустым</string>
+    <string name="note_detail_title_new">Новая заметка</string>
+    <string name="note_detail_title_edit">Редактирование</string>
+    <string name="note_detail_label_title">Заголовок</string>
+    <string name="note_detail_label_content">Текст заметки</string>
+    <string name="content_desc_back">Назад</string>
+    <string name="content_desc_save">Сохранить</string>
 </resources>
