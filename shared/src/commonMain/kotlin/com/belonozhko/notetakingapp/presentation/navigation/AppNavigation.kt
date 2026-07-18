@@ -89,6 +89,7 @@ fun AppNavigation() {
         ) { backStackEntry ->
             val folderId = backStackEntry.savedStateHandle.get<Long>("folderId") ?: 0L
             val noteIdArg = backStackEntry.savedStateHandle.get<Long>("noteId") ?: -1L
+
             val noteId = if (noteIdArg == -1L) null else noteIdArg
 
             val viewModel = koinViewModel<NoteDetailViewModel>(

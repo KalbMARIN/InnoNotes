@@ -57,9 +57,18 @@ import androidx.compose.ui.zIndex
 import com.belonozhko.notetakingapp.presentation.folder_list.FolderListState
 import com.belonozhko.notetakingapp.presentation.model.FolderUiModel
 import notetakingapp.shared.generated.resources.Res
+import notetakingapp.shared.generated.resources.content_desc_add
 import notetakingapp.shared.generated.resources.ic_notes
 import notetakingapp.shared.generated.resources.ic_settings
+import notetakingapp.shared.generated.resources.main_dialog_btn_cancel
+import notetakingapp.shared.generated.resources.main_dialog_btn_create
+import notetakingapp.shared.generated.resources.main_dialog_label_folder_name
+import notetakingapp.shared.generated.resources.main_dialog_title_new_folder
+import notetakingapp.shared.generated.resources.main_folder_type_label
+import notetakingapp.shared.generated.resources.main_header_title
+import notetakingapp.shared.generated.resources.main_header_welcome_user
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 
 object FolderConfig {
@@ -82,12 +91,12 @@ fun MainScreen(
                 showAddDialog = false
                 newFolderName = ""
             },
-            title = { Text("Новая папка") },
+            title = { Text(stringResource(Res.string.main_dialog_title_new_folder)) },
             text = {
                 OutlinedTextField(
                     value = newFolderName,
                     onValueChange = { newFolderName = it },
-                    label = { Text("Имя папки") },
+                    label = { Text(stringResource(Res.string.main_dialog_label_folder_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -100,7 +109,7 @@ fun MainScreen(
                         newFolderName = ""
                     }
                 }) {
-                    Text("Создать")
+                    Text(stringResource(Res.string.main_dialog_btn_create))
                 }
             },
             dismissButton = {
@@ -108,7 +117,7 @@ fun MainScreen(
                     showAddDialog = false
                     newFolderName = ""
                 }) {
-                    Text("Отмена")
+                    Text(stringResource(Res.string.main_dialog_btn_cancel))
                 }
             }
         )
@@ -140,7 +149,7 @@ fun MainScreen(
             ) {
                 Icon(
                     Icons.Filled.Add,
-                    contentDescription = "Добавить",
+                    contentDescription = stringResource(Res.string.content_desc_add),
                     modifier = Modifier.size(28.dp)
                 )
             }
@@ -219,13 +228,13 @@ fun MainHeader() {
     ) {
         Column {
             Text(
-                text = "Добро пожаловать, Георгий!",
+                text = stringResource(Res.string.main_header_welcome_user),
                 color = Color(0xFF9E9EAE),
                 fontSize = 14.sp
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Мои заметки",
+                text = stringResource(Res.string.main_header_title),
                 fontWeight = FontWeight.Bold,
                 fontSize = 24.sp,
                 color = Color(0xFF1E1E2D)
@@ -248,12 +257,6 @@ fun FoldersGrid(
     onFolderClick: (Long) -> Unit
 ) {
 
-//    val mockFolders = listOf(
-//        FolderMock("Лайвкодинг", 30, Color(0xFFFFD6E5)),
-//        FolderMock("Теория", 102, Color(0xFFD6FFDE)),
-//        FolderMock("Архитектура", 300, Color(0xFFD6D6FF)),
-//        FolderMock("Проекты", 201, Color(0xFFFFFAD6))
-//    )
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -347,7 +350,7 @@ fun FolderCardPlaceholder(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Папка",
+                    text = stringResource(Res.string.main_folder_type_label),
                     color = Color.Gray,
                     fontSize = 12.sp
                 )

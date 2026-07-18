@@ -1,7 +1,6 @@
 package com.belonozhko.notetakingapp.presentation.ui.folder
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBackIosNew
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,7 +33,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -48,6 +45,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.belonozhko.notetakingapp.presentation.model.NoteUiModel
 import com.belonozhko.notetakingapp.presentation.note_list.NoteListState
+import notetakingapp.shared.generated.resources.Res
+import notetakingapp.shared.generated.resources.content_desc_back
+import notetakingapp.shared.generated.resources.content_desc_search
+import notetakingapp.shared.generated.resources.folder_add_note_desc
+import notetakingapp.shared.generated.resources.folder_add_note_text
+import notetakingapp.shared.generated.resources.folder_note_date_placeholder
+import notetakingapp.shared.generated.resources.folder_screen_default_title
+import org.jetbrains.compose.resources.stringResource
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,7 +69,7 @@ fun FolderScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "Название папки",
+                        text = stringResource(Res.string.folder_screen_default_title),
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp,
                         color = MaterialTheme.colorScheme.onBackground
@@ -74,7 +79,7 @@ fun FolderScreen(
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.Default.ArrowBackIosNew,
-                            contentDescription = "Назад",
+                            contentDescription = stringResource(Res.string.content_desc_back),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -83,7 +88,7 @@ fun FolderScreen(
                     IconButton(onClick = { /* TODO: Действие для поиска */ }) {
                         Icon(
                             imageVector = Icons.Default.Search,
-                            contentDescription = "Поиск",
+                            contentDescription = stringResource(Res.string.content_desc_search),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -160,7 +165,7 @@ fun AddNoteCard(onClick: () -> Unit) {
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Новая заметка",
+                    contentDescription = stringResource(Res.string.folder_add_note_desc),
                     tint = primaryColor,
                     modifier = Modifier.size(24.dp)
                 )
@@ -169,7 +174,7 @@ fun AddNoteCard(onClick: () -> Unit) {
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "Новая заметка",
+                text = stringResource(Res.string.folder_add_note_text),
                 color = Color(0xFF1E1E2D),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium
@@ -241,7 +246,7 @@ fun NoteCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "22.09.2022", // TODO: Добавить форматированную дату в NoteUiModel
+                    text = stringResource(Res.string.folder_note_date_placeholder), // TODO: Добавить форматированную дату в NoteUiModel
                     fontSize = 12.sp,
                     color = Color(0xFFA0A0B0)
                 )

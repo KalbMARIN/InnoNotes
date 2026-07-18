@@ -28,7 +28,6 @@ import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailState
 import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.content_desc_back
 import notetakingapp.shared.generated.resources.content_desc_save
-import notetakingapp.shared.generated.resources.error_empty_note_title
 import notetakingapp.shared.generated.resources.note_detail_label_content
 import notetakingapp.shared.generated.resources.note_detail_label_title
 import notetakingapp.shared.generated.resources.note_detail_title_edit
