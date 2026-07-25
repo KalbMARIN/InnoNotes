@@ -44,13 +44,10 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
-            // Room runtime + bundled SQLite — общие для Android и Desktop (JVM).
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.kotlinx.coroutines.core)
-            // Ядро Koin
             implementation(libs.koin.core)
-            // Поддержка ViewModels для Compose Multiplatform
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.navigation.compose)
         }

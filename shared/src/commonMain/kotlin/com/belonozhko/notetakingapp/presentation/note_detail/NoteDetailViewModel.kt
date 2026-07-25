@@ -6,13 +6,21 @@ import com.belonozhko.notetakingapp.domain.exceptions.InvalidNoteException
 import com.belonozhko.notetakingapp.domain.model.Note
 import com.belonozhko.notetakingapp.domain.usecase.note.GetNoteByIdUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.InsertNoteUseCase
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.error_empty_note_title
+
+
+sealed interface NoteDetailEffect {
+    data object NavigateBack : NoteDetailEffect
+}
 
 class NoteDetailViewModel(
     private val getNoteByIdUseCase: GetNoteByIdUseCase,
@@ -24,61 +32,66 @@ class NoteDetailViewModel(
     private val _state = MutableStateFlow(NoteDetailState())
     val state: StateFlow<NoteDetailState> = _state.asStateFlow()
 
+    private val _effect = MutableSharedFlow<NoteDetailEffect>()
+    val effect = _effect.asSharedFlow()
+
     init {
         if (noteId != null) {
+            _state.update { it.copy(isNewNote = false) }
             loadNote(noteId)
         }
     }
 
     private fun loadNote(id: Long) {
         viewModelScope.launch {
-            _state.value = _state.value.copy(isLoading = true)
+            _state.update { it.copy(isLoading = true) }
 
             val note = getNoteByIdUseCase(id)
             if (note != null) {
-                _state.value = _state.value.copy(
+                _state.update { it.copy(
                     title = note.title,
                     content = note.content,
                     originalCreatedAt = note.createdAt,
                     isLoading = false
-                )
+                ) }
             } else {
-                _state.value = _state.value.copy(isLoading = false)
+                _state.update { it.copy(isLoading = false) }
             }
         }
     }
 
     fun onTitleChange(newTitle: String) {
-        _state.value = _state.value.copy(title = newTitle)
+        _state.update { it.copy(title = newTitle) }
     }
 
     fun onContentChange(newContent: String) {
-        _state.value = _state.value.copy(content = newContent)
+        _state.update { it.copy(content = newContent) }
     }
 
     fun saveNote() {
         viewModelScope.launch {
             try {
                 val currentState = _state.value
-                val noteToSave = Note(
-                    id = noteId ?: 0,
+
+                insertNoteUseCase(
                     folderId = folderId,
                     title = currentState.title,
                     content = currentState.content,
-                    createdAt = currentState.originalCreatedAt ?: System.currentTimeMillis(),
-                    updatedAt = System.currentTimeMillis()
+                    noteId = noteId,
+                    originalCreatedAt = currentState.originalCreatedAt
                 )
 
-                insertNoteUseCase(noteToSave)
-                _state.value = _state.value.copy(isSaved = true, errorMessage = null)
+                _state.update { it.copy(errorMessage = null) }
+
+                _effect.emit(NoteDetailEffect.NavigateBack)
 
             } catch (e: InvalidNoteException) {
-                _state.value = _state.value.copy(errorMessage = Res.string.error_empty_note_title)
+                _state.update { it.copy(errorMessage = Res.string.error_empty_note_title) }
             }
         }
     }
 
     fun dismissError() {
-        _state.value = _state.value.copy(errorMessage = null)
+        _state.update { it.copy(errorMessage = null) }
     }
 }

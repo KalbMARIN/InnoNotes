@@ -46,8 +46,8 @@ import androidx.compose.ui.unit.sp
 import com.belonozhko.notetakingapp.presentation.model.NoteUiModel
 import com.belonozhko.notetakingapp.presentation.note_list.NoteListState
 import notetakingapp.shared.generated.resources.Res
-import notetakingapp.shared.generated.resources.content_desc_back
-import notetakingapp.shared.generated.resources.content_desc_search
+import notetakingapp.shared.generated.resources.common_back
+import notetakingapp.shared.generated.resources.common_search
 import notetakingapp.shared.generated.resources.folder_add_note_desc
 import notetakingapp.shared.generated.resources.folder_add_note_text
 import notetakingapp.shared.generated.resources.folder_note_date_placeholder
@@ -79,7 +79,7 @@ fun FolderScreen(
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.Default.ArrowBackIosNew,
-                            contentDescription = stringResource(Res.string.content_desc_back),
+                            contentDescription = stringResource(Res.string.common_back),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -88,7 +88,7 @@ fun FolderScreen(
                     IconButton(onClick = { /* TODO: Действие для поиска */ }) {
                         Icon(
                             imageVector = Icons.Default.Search,
-                            contentDescription = stringResource(Res.string.content_desc_search),
+                            contentDescription = stringResource(Res.string.common_search),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }

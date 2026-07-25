@@ -7,13 +7,18 @@ import com.belonozhko.notetakingapp.domain.repository.FolderRepository
 class InsertFolderUseCase(
     private val repository: FolderRepository
 ) {
-    @Throws(IllegalArgumentException::class)
-    suspend operator fun invoke(folder: Folder) {
-        if (folder.name.isBlank()) {
-
+    @Throws(InvalidFolderException::class)
+    suspend operator fun invoke(name: String) {
+        if (name.isBlank()) {
             throw InvalidFolderException()
         }
 
-        repository.insertFolder(folder)
+        val folderToSave = Folder(
+            id = 0L,
+            name = name,
+            createdAt = System.currentTimeMillis()
+        )
+
+        repository.insertFolder(folderToSave)
     }
 }

@@ -1,6 +1,7 @@
 package com.belonozhko.notetakingapp.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavType
@@ -8,9 +9,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailEffect
 
 
-import com.belonozhko.notetakingapp.presentation.folder_list.FolderViewModel
+import com.belonozhko.notetakingapp.presentation.ui.main.MainViewModel
 import com.belonozhko.notetakingapp.presentation.note_list.NoteListViewModel
 import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailViewModel
 import com.belonozhko.notetakingapp.presentation.ui.folder.FolderScreen
@@ -43,7 +45,7 @@ fun AppNavigation() {
         }
 
         composable(route = Screen.Main.route) {
-            val viewModel = koinViewModel<FolderViewModel>()
+            val viewModel = koinViewModel<MainViewModel>()
             val state by viewModel.state.collectAsState()
 
 
@@ -52,7 +54,9 @@ fun AppNavigation() {
                 onFolderClick = { folderId ->
                     navController.navigate(Screen.Folder.createRoute(folderId))
                 },
-                onAddFolderClick = { name -> viewModel.addFolder(name) }
+                onAddFolderClick = viewModel::addFolder,
+                onDialogVisibilityChange = viewModel::onAddDialogVisibilityChange,
+                onFolderNameChange = viewModel::onNewFolderNameChange
             )
         }
 
@@ -96,6 +100,14 @@ fun AppNavigation() {
                 parameters = { parametersOf(folderId, noteId) }
             )
             val state by viewModel.state.collectAsState()
+
+            LaunchedEffect(Unit) {
+                viewModel.effect.collect { effect ->
+                    when (effect) {
+                        NoteDetailEffect.NavigateBack -> navController.popBackStack()
+                    }
+                }
+            }
 
             NoteDetailScreen(
                 state = state,

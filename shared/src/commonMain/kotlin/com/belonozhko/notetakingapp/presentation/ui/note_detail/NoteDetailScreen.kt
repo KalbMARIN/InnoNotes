@@ -15,6 +15,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,8 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailState
 import notetakingapp.shared.generated.resources.Res
-import notetakingapp.shared.generated.resources.content_desc_back
-import notetakingapp.shared.generated.resources.content_desc_save
+import notetakingapp.shared.generated.resources.common_back
+import notetakingapp.shared.generated.resources.common_save
 import notetakingapp.shared.generated.resources.note_detail_label_content
 import notetakingapp.shared.generated.resources.note_detail_label_title
 import notetakingapp.shared.generated.resources.note_detail_title_edit
@@ -43,18 +44,14 @@ fun NoteDetailScreen(
     onSaveClick: () -> Unit,
     onBackClick: () -> Unit
 ) {
-    LaunchedEffect(state.isSaved) {
-        if (state.isSaved) {
-            onBackClick()
-        }
-    }
+
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = if (state.originalCreatedAt == null) {
+                        text = if (state.isNewNote) {
                             stringResource(Res.string.note_detail_title_new)
                         } else {
                             stringResource(Res.string.note_detail_title_edit)
@@ -65,7 +62,7 @@ fun NoteDetailScreen(
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(Res.string.content_desc_back)
+                            contentDescription = stringResource(Res.string.common_back)
                         )
                     }
                 }
@@ -75,14 +72,16 @@ fun NoteDetailScreen(
             FloatingActionButton(onClick = onSaveClick) {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = stringResource(Res.string.content_desc_save)
+                    contentDescription = stringResource(Res.string.common_save)
                 )
             }
         }
     ) { paddingValues ->
         if (state.isLoading) {
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
@@ -100,6 +99,14 @@ fun NoteDetailScreen(
                     label = { Text(stringResource(Res.string.note_detail_label_title)) },
                     singleLine = true,
                     isError = state.errorMessage != null,
+                    supportingText = {
+                        if (state.errorMessage != null) {
+                            Text(
+                                text = stringResource(state.errorMessage),
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth()
                 )
 

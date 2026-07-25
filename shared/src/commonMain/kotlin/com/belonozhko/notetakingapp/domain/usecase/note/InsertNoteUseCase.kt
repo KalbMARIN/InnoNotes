@@ -8,12 +8,26 @@ class InsertNoteUseCase(
     private val repository: NoteRepository
 ) {
     @Throws(InvalidNoteException::class)
-    suspend operator fun invoke(note: Note) {
-        if (note.title.isBlank()) {
-
+    suspend operator fun invoke(
+        folderId: Long,
+        title: String,
+        content: String,
+        noteId: Long? = null,
+        originalCreatedAt: Long? = null
+    ) {
+        if (title.isBlank()) {
             throw InvalidNoteException()
         }
 
-        repository.insertNote(note)
+        val noteToSave = Note(
+            id = noteId ?: 0L,
+            folderId = folderId,
+            title = title,
+            content = content,
+            createdAt = originalCreatedAt ?: System.currentTimeMillis(),
+            updatedAt = System.currentTimeMillis()
+        )
+
+        repository.insertNote(noteToSave)
     }
 }

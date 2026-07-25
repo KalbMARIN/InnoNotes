@@ -7,6 +7,6 @@ data class NoteDetailState(
     val content: String = "",
     val isLoading: Boolean = false,
     val errorMessage: StringResource? = null,
-    val isSaved: Boolean = false,
-    val originalCreatedAt: Long? = null
+    val originalCreatedAt: Long? = null,
+    val isNewNote: Boolean = true
 )

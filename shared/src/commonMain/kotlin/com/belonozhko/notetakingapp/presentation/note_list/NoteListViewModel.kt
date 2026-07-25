@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 import notetakingapp.shared.generated.resources.Res
@@ -36,7 +37,7 @@ class NoteListViewModel(
         getNotesByFolderUseCase(folderId)
             .onEach { domainNotes ->
                 val uiNotes = domainNotes.map { it.toUi() }
-                _state.value = _state.value.copy(notes = uiNotes)
+                _state.update { it.copy(notes = uiNotes) }
             }
             .launchIn(viewModelScope)
     }
@@ -44,21 +45,16 @@ class NoteListViewModel(
     fun addNote(title: String, content: String) {
         viewModelScope.launch {
             try {
-
-                val newNote = Note(
-                    id = 0,
+                insertNoteUseCase(
                     folderId = folderId,
                     title = title,
-                    content = content,
-                    createdAt = System.currentTimeMillis(),
-                    updatedAt = System.currentTimeMillis()
+                    content = content
                 )
-                insertNoteUseCase(newNote)
 
-                _state.value = _state.value.copy(errorMessage = null)
+                _state.update { it.copy(errorMessage = null) }
 
             } catch (e: InvalidNoteException) {
-                _state.value = _state.value.copy(errorMessage = Res.string.error_empty_note_title)
+                _state.update { it.copy(errorMessage = Res.string.error_empty_note_title) }
             }
         }
     }
@@ -70,6 +66,6 @@ class NoteListViewModel(
     }
 
     fun dismissError() {
-        _state.value = _state.value.copy(errorMessage = null)
+        _state.update { it.copy(errorMessage = null) }
     }
 }
