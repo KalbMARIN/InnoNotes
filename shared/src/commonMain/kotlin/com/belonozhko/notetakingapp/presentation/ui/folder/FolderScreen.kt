@@ -1,7 +1,6 @@
 package com.belonozhko.notetakingapp.presentation.ui.folder
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,11 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBackIosNew
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -34,7 +33,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -45,26 +43,33 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.belonozhko.notetakingapp.presentation.model.NoteUiModel
+import com.belonozhko.notetakingapp.presentation.note_list.NoteListState
+import notetakingapp.shared.generated.resources.Res
+import notetakingapp.shared.generated.resources.common_back
+import notetakingapp.shared.generated.resources.common_search
+import notetakingapp.shared.generated.resources.folder_add_note_desc
+import notetakingapp.shared.generated.resources.folder_add_note_text
+import notetakingapp.shared.generated.resources.folder_note_date_placeholder
+import notetakingapp.shared.generated.resources.folder_screen_default_title
+import org.jetbrains.compose.resources.stringResource
 
-data class NoteMock(
-    val id: String,
-    val title: String,
-    val content: String,
-    val date: String,
-    val imageUrl: String? = null,
-    val isLocked: Boolean = false
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FolderScreen(onBackClick: () -> Unit) {
+fun FolderScreen(
+    state: NoteListState,
+    onBackClick: () -> Unit,
+    onNoteClick: (Long) -> Unit,
+    onAddNoteClick: () -> Unit
+) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "Название папки",
+                        text = stringResource(Res.string.folder_screen_default_title),
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp,
                         color = MaterialTheme.colorScheme.onBackground
@@ -74,7 +79,7 @@ fun FolderScreen(onBackClick: () -> Unit) {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.Default.ArrowBackIosNew,
-                            contentDescription = "Назад",
+                            contentDescription = stringResource(Res.string.common_back),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -83,7 +88,7 @@ fun FolderScreen(onBackClick: () -> Unit) {
                     IconButton(onClick = { /* TODO: Действие для поиска */ }) {
                         Icon(
                             imageVector = Icons.Default.Search,
-                            contentDescription = "Поиск",
+                            contentDescription = stringResource(Res.string.common_search),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -105,13 +110,14 @@ fun FolderScreen(onBackClick: () -> Unit) {
         ) {
             item {
                 AddNoteCard(
-                    onClick = {
-                        /* TODO: Переход на экран создания самой заметки */
-                    }
+                    onClick = onAddNoteClick
                 )
             }
-            items(mockNotes.size) { index ->
-                NoteCard(note = mockNotes[index])
+            items(state.notes) { note ->
+                NoteCard(
+                    note = note,
+                    onClick = { onNoteClick(note.id) }
+                )
             }
         }
 
@@ -159,7 +165,7 @@ fun AddNoteCard(onClick: () -> Unit) {
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Новая заметка",
+                    contentDescription = stringResource(Res.string.folder_add_note_desc),
                     tint = primaryColor,
                     modifier = Modifier.size(24.dp)
                 )
@@ -168,7 +174,7 @@ fun AddNoteCard(onClick: () -> Unit) {
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "Новая заметка",
+                text = stringResource(Res.string.folder_add_note_text),
                 color = Color(0xFF1E1E2D),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium
@@ -178,7 +184,10 @@ fun AddNoteCard(onClick: () -> Unit) {
 }
 
 @Composable
-fun NoteCard(note: NoteMock) {
+fun NoteCard(
+    note: NoteUiModel,
+    onClick: () -> Unit
+) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val shadowColor = primaryColor.copy(alpha = 0.15f)
 
@@ -191,7 +200,7 @@ fun NoteCard(note: NoteMock) {
                 spotColor = shadowColor,
                 ambientColor = shadowColor
             )
-            .clickable { /* TODO: Открыть заметку для редактирования */ },
+            .clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
@@ -217,17 +226,17 @@ fun NoteCard(note: NoteMock) {
                 overflow = TextOverflow.Ellipsis
             )
 
-            // 3. Картинка (если есть в моковых данных)
-            if (note.imageUrl != null) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(100.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFFE0E0E0))
-                )
-            }
+//            // 3. Картинка (если есть в моковых данных)
+//            if (note.imageUrl != null) {
+//                Spacer(modifier = Modifier.height(12.dp))
+//                Box(
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .height(100.dp)
+//                        .clip(RoundedCornerShape(8.dp))
+//                        .background(Color(0xFFE0E0E0))
+//                )
+//            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -237,57 +246,20 @@ fun NoteCard(note: NoteMock) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = note.date,
+                    text = stringResource(Res.string.folder_note_date_placeholder), // TODO: Добавить форматированную дату в NoteUiModel
                     fontSize = 12.sp,
                     color = Color(0xFFA0A0B0)
                 )
 
-                if (note.isLocked) {
-                    Icon(
-                        imageVector = Icons.Default.Lock,
-                        contentDescription = "Заблокировано",
-                        tint = Color(0xFFA0A0B0),
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
+//                if (note.isLocked) {
+//                    Icon(
+//                        imageVector = Icons.Default.Lock,
+//                        contentDescription = "Заблокировано",
+//                        tint = Color(0xFFA0A0B0),
+//                        modifier = Modifier.size(16.dp)
+//                    )
+//                }
             }
         }
     }
 }
-
-// Сам список заметок
-val mockNotes = listOf(
-    NoteMock(
-        id = "1",
-        title = "The beginning...",
-        content = "This is where your note will be. It'll be housed here. You'll save your note here. Type your memories here. Write down your thoughts.",
-        date = "22.09.2022"
-    ),
-    NoteMock(
-        id = "2",
-        title = "The job hard...",
-        content = "For athletes, high altitude produces two contradictory effects on performance...",
-        date = "22.09.2022"
-    ),
-    NoteMock(
-        id = "3",
-        title = "Dear desig...",
-        content = "First published 11th June 2015. Revised and updated 23rd June 2022. Everyone should have a space to sit outside in the summer.",
-        date = "22.09.2022",
-        isLocked = true
-    ),
-    NoteMock(
-        id = "4",
-        title = "Note.d",
-        content = "I'm a research-focused UX Designer & Writer. I love working with small and medium-scale businesses...",
-        date = "22.09.2022",
-        imageUrl = "https://example.com/image.png", // Имитация картинки
-        isLocked = true
-    ),
-    NoteMock(
-        id = "5",
-        title = "Best day ev...",
-        content = "Physical space is often conceived in three linear dimensions, although modern physi...",
-        date = "22.09.2022"
-    )
-)

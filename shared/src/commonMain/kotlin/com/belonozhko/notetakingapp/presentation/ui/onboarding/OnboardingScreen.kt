@@ -41,7 +41,16 @@ import notetakingapp.shared.generated.resources.img_onboard_1
 import notetakingapp.shared.generated.resources.img_onboard_2
 import notetakingapp.shared.generated.resources.img_onboard_3
 import notetakingapp.shared.generated.resources.img_onboard_4
+import notetakingapp.shared.generated.resources.onboarding_continue_google
+import notetakingapp.shared.generated.resources.onboarding_page1_title
+import notetakingapp.shared.generated.resources.onboarding_page2_title
+import notetakingapp.shared.generated.resources.onboarding_page3_title
+import notetakingapp.shared.generated.resources.onboarding_page4_title
+import notetakingapp.shared.generated.resources.onboarding_welcome_inno
+import notetakingapp.shared.generated.resources.onboarding_welcome_notes
+import notetakingapp.shared.generated.resources.onboarding_welcome_text
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 
 @Composable
@@ -50,19 +59,19 @@ fun OnboardingScreen(
 ) {
     val pages = listOf(
         OnboardingPage(
-            title = "Сохраняй и делись заметками",
+            title = stringResource(Res.string.onboarding_page1_title),
             imageRes = Res.drawable.img_onboard_1
         ),
         OnboardingPage(
-            title = "Организуй идеи в папки",
+            title = stringResource(Res.string.onboarding_page2_title),
             imageRes = Res.drawable.img_onboard_2
         ),
         OnboardingPage(
-            title = "Делись заметками с другими",
+            title = stringResource(Res.string.onboarding_page3_title),
             imageRes = Res.drawable.img_onboard_3
         ),
         OnboardingPage(
-            title = "Работай с заметками даже офлайн",
+            title = stringResource(Res.string.onboarding_page4_title),
             imageRes = Res.drawable.img_onboard_4
         )
     )
@@ -80,12 +89,12 @@ fun OnboardingScreen(
 
         Text(
             text = buildAnnotatedString {
-                append("Добро пожаловать\nв ")
+                append(stringResource(Res.string.onboarding_welcome_text))
                 withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.primary)) {
-                    append("Inno")
+                    append(stringResource(Res.string.onboarding_welcome_inno))
                 }
                 withStyle(style = SpanStyle(color = Color.Black)) {
-                    append("Notes!")
+                    append(stringResource(Res.string.onboarding_welcome_notes))
                 }
             },
             fontSize = 24.sp,
@@ -162,7 +171,7 @@ fun OnboardingScreen(
             shape = RoundedCornerShape(28.dp)
         ) {
             Text(
-                text = "Продолжить через Google",
+                text = stringResource(Res.string.onboarding_continue_google),
                 fontSize = 16.sp,
                 color = Color.White
             )
