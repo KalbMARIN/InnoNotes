@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 
 fun buildAppDatabase(builder: RoomDatabase.Builder<AppDatabase>): AppDatabase {
     return builder
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

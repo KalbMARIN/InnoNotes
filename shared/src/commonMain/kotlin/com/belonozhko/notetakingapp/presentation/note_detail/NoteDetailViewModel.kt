@@ -3,7 +3,7 @@ package com.belonozhko.notetakingapp.presentation.note_detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.belonozhko.notetakingapp.domain.exceptions.InvalidNoteException
-import com.belonozhko.notetakingapp.domain.model.Note
+import com.belonozhko.notetakingapp.domain.model.NoteBlock
 import com.belonozhko.notetakingapp.domain.usecase.note.GetNoteByIdUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.InsertNoteUseCase
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
 import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.error_empty_note_title
 
@@ -39,6 +38,8 @@ class NoteDetailViewModel(
         if (noteId != null) {
             _state.update { it.copy(isNewNote = false) }
             loadNote(noteId)
+        } else {
+            addTextBlock()
         }
     }
 
@@ -50,7 +51,7 @@ class NoteDetailViewModel(
             if (note != null) {
                 _state.update { it.copy(
                     title = note.title,
-                    content = note.content,
+                    blocks = note.blocks,
                     originalCreatedAt = note.createdAt,
                     isLoading = false
                 ) }
@@ -64,8 +65,60 @@ class NoteDetailViewModel(
         _state.update { it.copy(title = newTitle) }
     }
 
-    fun onContentChange(newContent: String) {
-        _state.update { it.copy(content = newContent) }
+    fun addTextBlock() {
+        _state.update { currentState ->
+            val newIndex = getNextOrderIndex(currentState.blocks)
+            val newBlock = NoteBlock.Text(
+                id = generateUniqueId(),
+                noteId = noteId ?: 0L,
+                orderIndex = newIndex,
+                text = ""
+            )
+            currentState.copy(blocks = currentState.blocks + newBlock)
+        }
+    }
+
+    fun addImageBlock(imageUrl: String) {
+        _state.update { currentState ->
+            val newIndex = getNextOrderIndex(currentState.blocks)
+            val newBlock = NoteBlock.Image(
+                id = generateUniqueId(),
+                noteId = noteId ?: 0L,
+                orderIndex = newIndex,
+                imageUrl = imageUrl
+            )
+            currentState.copy(blocks = currentState.blocks + newBlock)
+        }
+    }
+
+    fun updateTextBlock(blockId: String, newText: String) {
+        _state.update { currentState ->
+            val updatedBlocks = currentState.blocks.map { block ->
+                if (block.id == blockId && block is NoteBlock.Text) {
+                    block.copy(text = newText)
+                } else {
+                    block
+                }
+            }
+            currentState.copy(blocks = updatedBlocks)
+        }
+    }
+
+    fun removeBlock(blockId: String) {
+        _state.update { currentState ->
+            currentState.copy(
+                blocks = currentState.blocks.filterNot { it.id == blockId }
+            )
+        }
+    }
+
+    private fun getNextOrderIndex(blocks: List<NoteBlock>): Double {
+        val maxIndex = blocks.maxOfOrNull { it.orderIndex } ?: 0.0
+        return maxIndex + 1.0
+    }
+
+    private fun generateUniqueId(): String {
+        return "${System.currentTimeMillis()}_${(0..10000).random()}"
     }
 
     fun saveNote() {
@@ -76,7 +129,7 @@ class NoteDetailViewModel(
                 insertNoteUseCase(
                     folderId = folderId,
                     title = currentState.title,
-                    content = currentState.content,
+                    blocks = currentState.blocks,
                     noteId = noteId,
                     originalCreatedAt = currentState.originalCreatedAt
                 )

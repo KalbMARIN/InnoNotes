@@ -7,6 +7,8 @@
     <string name="common_search">Поиск</string>
     <string name="common_add">Добавить</string>
 
+    <string name="note_block_text_placeholder">Введите текст...</string>
+
     <string name="error_empty_folder_name">Имя папки не может быть пустым</string>
     <string name="error_empty_note_title">Заголовок заметки не может быть пустым</string>
 

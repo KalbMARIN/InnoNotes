@@ -2,6 +2,7 @@ package com.belonozhko.notetakingapp.domain.usecase.note
 
 import com.belonozhko.notetakingapp.domain.exceptions.InvalidNoteException
 import com.belonozhko.notetakingapp.domain.model.Note
+import com.belonozhko.notetakingapp.domain.model.NoteBlock
 import com.belonozhko.notetakingapp.domain.repository.NoteRepository
 
 class InsertNoteUseCase(
@@ -11,7 +12,7 @@ class InsertNoteUseCase(
     suspend operator fun invoke(
         folderId: Long,
         title: String,
-        content: String,
+        blocks: List<NoteBlock>,
         noteId: Long? = null,
         originalCreatedAt: Long? = null
     ) {
@@ -23,7 +24,7 @@ class InsertNoteUseCase(
             id = noteId ?: 0L,
             folderId = folderId,
             title = title,
-            content = content,
+            blocks = blocks,
             createdAt = originalCreatedAt ?: System.currentTimeMillis(),
             updatedAt = System.currentTimeMillis()
         )
