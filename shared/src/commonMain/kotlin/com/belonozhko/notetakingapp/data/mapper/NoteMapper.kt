@@ -56,16 +56,6 @@ fun NoteBlock.toEntity(noteId: Long): NoteBlockEntity {
     }
 }
 
-fun NoteEntity.toDomainPreview(): Note {
-    return Note(
-        id = id,
-        folderId = folderId,
-        title = title,
-        createdAt = createdAt,
-        updatedAt = updatedAt,
-        blocks = emptyList()
-    )
-}
 
 fun Note.toEntity(): NoteEntity {
     return NoteEntity(

@@ -26,7 +26,5 @@ data class NoteBlockEntity(
     val orderIndex: Double
 )
 
-enum class BlockType {
-    TEXT, IMAGE
-}
+
 

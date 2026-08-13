@@ -37,13 +37,19 @@ import androidx.compose.ui.unit.dp
 import com.belonozhko.notetakingapp.domain.model.NoteBlock
 import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailState
 import notetakingapp.shared.generated.resources.Res
+import notetakingapp.shared.generated.resources.button_add_image
+import notetakingapp.shared.generated.resources.button_add_text
 import notetakingapp.shared.generated.resources.common_back
 import notetakingapp.shared.generated.resources.common_save
+import notetakingapp.shared.generated.resources.content_description_delete_block
+import notetakingapp.shared.generated.resources.note_block_image_placeholder
 import notetakingapp.shared.generated.resources.note_block_text_placeholder
 import notetakingapp.shared.generated.resources.note_detail_label_title
 import notetakingapp.shared.generated.resources.note_detail_title_edit
 import notetakingapp.shared.generated.resources.note_detail_title_new
 import org.jetbrains.compose.resources.stringResource
+
+private const val PLACEHOLDER_IMAGE_URL = "https://example.com/placeholder.jpg"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -157,7 +163,9 @@ fun NoteDetailScreen(
                                                 .background(Color.LightGray.copy(alpha = 0.5f)),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Text(text = "Картинка: ${block.imageUrl}")
+                                            Text(
+                                                text = stringResource(Res.string.note_block_image_placeholder, block.imageUrl)
+                                            )
                                         }
                                     }
                                 }
@@ -166,7 +174,7 @@ fun NoteDetailScreen(
                             IconButton(onClick = { onDeleteBlock(block.id) }) {
                                 Icon(
                                     imageVector = Icons.Default.Delete,
-                                    contentDescription = "Удалить блок",
+                                    contentDescription = stringResource(Res.string.content_description_delete_block),
                                     tint = MaterialTheme.colorScheme.error
                                 )
                             }
@@ -184,16 +192,16 @@ fun NoteDetailScreen(
                     TextButton(onClick = onAddTextBlock) {
                         Icon(imageVector = Icons.Default.Add, contentDescription = null)
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Текст")
+                        Text(text = stringResource(Res.string.button_add_text))
                     }
                     TextButton(
                         onClick = {
-                            onAddImageBlock("https://example.com/placeholder.jpg")
+                            onAddImageBlock(PLACEHOLDER_IMAGE_URL)
                         }
                     ) {
                         Icon(imageVector = Icons.Default.Add, contentDescription = null)
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Картинка")
+                        Text(text = stringResource(Res.string.button_add_image))
                     }
                 }
             }

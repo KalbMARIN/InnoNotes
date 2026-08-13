@@ -19,7 +19,7 @@ const val DATABASE_NAME = "notes.db"
         NoteBlockEntity::class
     ],
     version = 2,
-    exportSchema = false
+    exportSchema = true
 )
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {

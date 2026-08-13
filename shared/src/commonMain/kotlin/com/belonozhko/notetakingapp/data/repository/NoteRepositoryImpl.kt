@@ -2,7 +2,6 @@ package com.belonozhko.notetakingapp.data.repository
 
 import com.belonozhko.notetakingapp.data.local.dao.NoteDao
 import com.belonozhko.notetakingapp.data.mapper.toDomain
-import com.belonozhko.notetakingapp.data.mapper.toDomainPreview
 import com.belonozhko.notetakingapp.data.mapper.toEntity
 import com.belonozhko.notetakingapp.domain.model.Note
 import com.belonozhko.notetakingapp.domain.repository.NoteRepository
@@ -15,7 +14,7 @@ class NoteRepositoryImpl(
 
     override fun getNotesByFolder(folderId: Long): Flow<List<Note>> {
         return noteDao.getNotesByFolder(folderId).map { entities ->
-            entities.map { it.toDomainPreview() }
+            entities.map { it.toDomain() }
         }
     }
 
@@ -24,17 +23,10 @@ class NoteRepositoryImpl(
     }
 
     override suspend fun insertNote(note: Note) {
-        val insertedId = noteDao.insertNote(note.toEntity())
-
-
-        val finalNoteId = if (note.id == 0L) insertedId else note.id
-
-        noteDao.deleteBlocksByNoteId(finalNoteId)
-
-        val blockEntities = note.blocks.map { it.toEntity(finalNoteId) }
-        if (blockEntities.isNotEmpty()) {
-            noteDao.insertBlocks(blockEntities)
-        }
+        noteDao.upsertNoteWithBlocks(
+            note = note.toEntity(),
+            blocks = note.blocks.map { it.toEntity(note.id) }
+        )
     }
 
     override suspend fun deleteNote(note: Note) {
