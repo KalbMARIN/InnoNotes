@@ -7,14 +7,19 @@ import androidx.room.RoomDatabaseConstructor
 import com.belonozhko.notetakingapp.data.local.dao.FolderDao
 import com.belonozhko.notetakingapp.data.local.dao.NoteDao
 import com.belonozhko.notetakingapp.data.local.entity.FolderEntity
+import com.belonozhko.notetakingapp.data.local.entity.NoteBlockEntity
 import com.belonozhko.notetakingapp.data.local.entity.NoteEntity
 
 const val DATABASE_NAME = "notes.db"
 
 @Database(
-    entities = [FolderEntity::class, NoteEntity::class],
-    version = 1,
-    exportSchema = false
+    entities = [
+        FolderEntity::class,
+        NoteEntity::class,
+        NoteBlockEntity::class
+    ],
+    version = 2,
+    exportSchema = true
 )
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {

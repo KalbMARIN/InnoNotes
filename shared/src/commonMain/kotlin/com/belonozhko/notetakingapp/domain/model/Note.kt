@@ -4,7 +4,7 @@ data class Note(
     val id: Long,
     val folderId: Long,
     val title: String,
-    val content: String,
+    val blocks: List<NoteBlock>,
     val createdAt: Long,
     val updatedAt: Long
 )

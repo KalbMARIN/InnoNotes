@@ -218,7 +218,7 @@ fun NoteCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = note.content,
+                text = note.previewText,
                 fontSize = 14.sp,
                 color = Color.Gray,
                 lineHeight = 20.sp,
@@ -246,7 +246,7 @@ fun NoteCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(Res.string.folder_note_date_placeholder), // TODO: Добавить форматированную дату в NoteUiModel
+                    text = note.displayDate,
                     fontSize = 12.sp,
                     color = Color(0xFFA0A0B0)
                 )

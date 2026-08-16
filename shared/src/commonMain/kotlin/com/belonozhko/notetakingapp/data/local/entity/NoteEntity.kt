@@ -24,7 +24,6 @@ data class NoteEntity(
     val id: Long = 0,
     val folderId: Long,
     val title: String,
-    val content: String,
     val createdAt: Long,
     val updatedAt: Long
 )

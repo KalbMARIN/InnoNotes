@@ -19,15 +19,19 @@ class NoteRepositoryImpl(
     }
 
     override suspend fun getNoteById(id: Long): Note? {
-        return noteDao.getNoteById(id)?.toDomain()
+        return noteDao.getNoteWithBlocksById(id)?.toDomain()
     }
 
     override suspend fun insertNote(note: Note) {
-        noteDao.insertNote(note.toEntity())
+        noteDao.upsertNoteWithBlocks(
+            note = note.toEntity(),
+            blocks = note.blocks.map { it.toEntity(note.id) }
+        )
     }
 
     override suspend fun deleteNote(note: Note) {
         noteDao.deleteNote(note.toEntity())
+
     }
 
     override suspend fun deleteNoteById(id: Long) {

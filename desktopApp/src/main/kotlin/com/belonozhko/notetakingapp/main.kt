@@ -9,7 +9,6 @@ import com.belonozhko.notetakingapp.data.local.createAppDatabase
 import androidx.compose.ui.window.rememberWindowState
 
 fun main() = application {
-    // Desktop: та же фабрика из shared, но actual для JVM кладёт БД в ~/.notetakingapp/
     AppDatabaseHolder.init(createAppDatabase())
 
     val state = rememberWindowState(

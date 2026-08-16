@@ -112,7 +112,10 @@ fun AppNavigation() {
             NoteDetailScreen(
                 state = state,
                 onTitleChange = viewModel::onTitleChange,
-                onContentChange = viewModel::onContentChange,
+                onBlockTextChange = viewModel::updateTextBlock,
+                onAddTextBlock = viewModel::addTextBlock,
+                onAddImageBlock = viewModel::addImageBlock,
+                onDeleteBlock = viewModel::removeBlock,
                 onSaveClick = viewModel::saveNote,
                 onBackClick = { navController.popBackStack() }
             )
