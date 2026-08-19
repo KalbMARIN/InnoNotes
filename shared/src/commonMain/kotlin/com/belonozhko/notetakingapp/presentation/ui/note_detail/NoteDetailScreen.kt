@@ -1,6 +1,5 @@
 package com.belonozhko.notetakingapp.presentation.ui.note_detail
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,24 +32,24 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.belonozhko.notetakingapp.domain.model.NoteBlock
 import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailState
+import com.belonozhko.notetakingapp.presentation.ui.rememberImagePicker
 import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.button_add_image
 import notetakingapp.shared.generated.resources.button_add_text
 import notetakingapp.shared.generated.resources.common_back
 import notetakingapp.shared.generated.resources.common_save
 import notetakingapp.shared.generated.resources.content_description_delete_block
-import notetakingapp.shared.generated.resources.note_block_image_placeholder
 import notetakingapp.shared.generated.resources.note_block_text_placeholder
 import notetakingapp.shared.generated.resources.note_detail_label_title
 import notetakingapp.shared.generated.resources.note_detail_title_edit
 import notetakingapp.shared.generated.resources.note_detail_title_new
 import org.jetbrains.compose.resources.stringResource
 
-private const val PLACEHOLDER_IMAGE_URL = "https://example.com/placeholder.jpg"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,6 +64,11 @@ fun NoteDetailScreen(
     onBackClick: () -> Unit
 ) {
 
+    val imagePicker = rememberImagePicker { selectedPath ->
+        if (selectedPath != null) {
+            onAddImageBlock(selectedPath)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -156,17 +161,14 @@ fun NoteDetailScreen(
                                         )
                                     }
                                     is NoteBlock.Image -> {
-                                        Box(
+                                        AsyncImage(
+                                            model = block.imageUrl,
+                                            contentDescription = null,
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .height(150.dp)
-                                                .background(Color.LightGray.copy(alpha = 0.5f)),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                text = stringResource(Res.string.note_block_image_placeholder, block.imageUrl)
-                                            )
-                                        }
+                                                .heightIn(max = 400.dp),
+                                            contentScale = ContentScale.Fit
+                                        )
                                     }
                                 }
                             }
@@ -196,7 +198,8 @@ fun NoteDetailScreen(
                     }
                     TextButton(
                         onClick = {
-                            onAddImageBlock(PLACEHOLDER_IMAGE_URL)
+                            // Запускаем наш лаунчер вместо использования константы
+                            imagePicker.launch()
                         }
                     ) {
                         Icon(imageVector = Icons.Default.Add, contentDescription = null)

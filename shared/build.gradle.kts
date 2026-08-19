@@ -5,8 +5,6 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
-    // KSP и Room подключаем ТОЛЬКО в shared — здесь живут @Entity, @Dao, @Database.
-    // androidApp и desktopApp — точки входа; им KSP не нужен.
     alias(libs.plugins.ksp)
 }
 
@@ -50,6 +48,7 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.navigation.compose)
+            implementation(libs.coil.compose)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -59,8 +58,6 @@ kotlin {
 
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
-    // KSP запускает room-compiler для каждой KMP-цели проекта.
-    // Без этих строк аннотации @Entity/@Dao/@Database не обработаются.
     add("kspAndroid", libs.androidx.room.compiler)
     add("kspJvm", libs.androidx.room.compiler)
 }
