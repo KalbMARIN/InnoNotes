@@ -33,6 +33,8 @@ class AuthRepositoryImpl(
         }
     }
 
+    override fun currentUserId(): String? = supabase.auth.currentUserOrNull()?.id
+
     override suspend fun signUp(email: String, password: String): Result<SignUpOutcome> {
         return try {
             supabase.auth.signUpWith(Email) {

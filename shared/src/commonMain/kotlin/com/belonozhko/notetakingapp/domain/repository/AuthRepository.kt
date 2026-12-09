@@ -14,4 +14,7 @@ interface AuthRepository {
 
     suspend fun signOut(): Result<Unit>
     fun getAuthStatus(): Flow<AuthStatus>
+
+    /** id вошедшего пользователя или `null`, если сессии нет. */
+    fun currentUserId(): String?
 }
