@@ -4,7 +4,7 @@
 
 **Цель:** заметки хранятся в Supabase, владелец папки может поделиться ею по email, участники читают и правят заметки в общей папке.
 
-**Архитектура:** облако — источник правды, Room — кэш. Запись идёт сначала в облако, потом в Room с серверным id. Синхронизация приводит кэш к серверному состоянию, включая удаление. Доступ проверяется в базе правилами RLS через `can_access_folder()`. Делиться можно только через `security definer`-функции. Сетевые вызовы спрятаны за интерфейсами `*RemoteDataSource`, у каждого есть фейк для тестов, как у `FolderRemoteDataSource` из блока 1.
+**Архитектура:** облако — источник правды, Room — кэш. Запись идёт сначала в облако, потом в Room с серверным id. Синхронизация приводит кэш к серверному состоянию, включая удаление. Доступ проверяется в базе правилами RLS через `private.can_access_folder()`. Делиться можно только через `security definer`-функции. Сетевые вызовы спрятаны за интерфейсами `*RemoteDataSource`, у каждого есть фейк для тестов, как у `FolderRemoteDataSource` из блока 1.
 
 **Стек:** Kotlin 2.4.0 Multiplatform (Android + JVM), Room 2.7.2 KMP, supabase-kt 3.0.0 (postgrest, auth), kotlinx.serialization, Koin 4.2.2, Compose Multiplatform 1.11.1 / Material3, Postgres 17 (Supabase).
 
@@ -56,7 +56,7 @@
 **Interfaces (Produces, имена фиксированы — на них опираются задачи 2, 4, 6):**
 - Таблица `public.folder_members(folder_id bigint, user_id uuid, created_at timestamptz default now())`, первичный ключ `(folder_id, user_id)`, внешние ключи `on delete cascade`.
 - `public.notes.updated_at timestamptz not null default now()`, триггер `notes_set_updated_at` ставит `now()` на каждый `update`.
-- `public.can_access_folder(fid bigint) returns boolean`, `security definer`, `stable`, `set search_path = public`.
+- `private.can_access_folder(fid bigint) returns boolean`, `security definer`, `stable`, `set search_path = public`. Схема `private` не открыта через REST API; `usage` и `execute` выданы только `authenticated` (их требуют правила доступа).
 - `public.share_folder(p_folder_id bigint, p_email text) returns void`. Ошибки — `raise exception '<код>'` с кодами ровно `not_owner`, `user_not_found`, `cannot_share_with_self`, `already_member`. Email сравнивается как `lower(trim(...))`. Учитываются только пользователи с `email_confirmed_at is not null`.
 - `public.get_folder_members(p_folder_id bigint) returns table(user_id uuid, email text)`. Если вызывающий не владелец — `raise exception 'not_owner'`.
 - Политики по спеку, раздел «Схема Supabase». Старые политики «Users manage own folders/notes» удаляются (`drop policy if exists`). Права `execute` на функции выдаются роли `authenticated` и отзываются у `public`/`anon`.
