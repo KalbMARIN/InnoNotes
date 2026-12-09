@@ -5,6 +5,7 @@ import com.belonozhko.notetakingapp.data.local.entity.FolderEntity
 import com.belonozhko.notetakingapp.data.mapper.toDomain
 import com.belonozhko.notetakingapp.data.mapper.toEntity
 import com.belonozhko.notetakingapp.data.remote.FolderRemoteDataSource
+import com.belonozhko.notetakingapp.domain.exceptions.FolderDeleteException
 import com.belonozhko.notetakingapp.domain.exceptions.FolderSaveException
 import com.belonozhko.notetakingapp.domain.model.Folder
 import com.belonozhko.notetakingapp.domain.repository.FolderRepository
@@ -72,14 +73,17 @@ class FolderRepositoryImpl(
         folderDao.upsertFolder(folder.toEntity().copy(id = serverId))
     }
 
+    // 4. Удаляем в облаке -> удаляем локально.
+    // Без сети ничего не трогаем: иначе каскадом пропадут заметки,
+    // а при следующей синхронизации папка вернётся из облака пустой.
     override suspend fun deleteFolderById(id: Long) {
-        // Удаляем из облака
         try {
             remote.delete(id)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            println("Ошибка удаления из облака: ${e.message}")
+            throw FolderDeleteException(e)
         }
-        // Удаляем локально
         folderDao.deleteFolderById(id)
     }
 }

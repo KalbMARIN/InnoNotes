@@ -4,6 +4,7 @@ import com.belonozhko.notetakingapp.data.local.AppDatabase
 import com.belonozhko.notetakingapp.data.local.entity.FolderEntity
 import com.belonozhko.notetakingapp.data.local.entity.NoteEntity
 import com.belonozhko.notetakingapp.data.model.FolderDto
+import com.belonozhko.notetakingapp.domain.exceptions.FolderDeleteException
 import com.belonozhko.notetakingapp.domain.exceptions.FolderSaveException
 import com.belonozhko.notetakingapp.domain.model.Folder
 import com.belonozhko.notetakingapp.testutil.FakeFolderRemoteDataSource
@@ -95,5 +96,35 @@ class FolderRepositoryImplTest {
         }
         assertEquals("cancelled", error.message)
         assertTrue(repository.getAllFolders().first().isEmpty())
+    }
+
+    @Test
+    fun `deleteFolderById removes folder`() = runTest {
+        db.folderDao().upsertFolder(FolderEntity(id = 1, name = "Work", createdAt = 0))
+        repository.deleteFolderById(1)
+        assertTrue(repository.getAllFolders().first().isEmpty())
+    }
+
+    @Test
+    fun `deleteFolderById failure keeps folder and notes and throws`() = runTest {
+        db.folderDao().upsertFolder(FolderEntity(id = 1, name = "Work", createdAt = 0))
+        db.noteDao().insertNote(NoteEntity(folderId = 1, title = "N", createdAt = 0, updatedAt = 0))
+        remote.failWith = RuntimeException("offline")
+
+        assertFailsWith<FolderDeleteException> { repository.deleteFolderById(1) }
+
+        assertEquals(listOf("Work"), repository.getAllFolders().first().map { it.name })
+        assertEquals(1, db.noteDao().getNotesByFolder(1).first().size)
+    }
+
+    @Test
+    fun `deleteFolderById rethrows cancellation as is`() = runTest {
+        db.folderDao().upsertFolder(FolderEntity(id = 1, name = "Work", createdAt = 0))
+        remote.failWith = CancellationException("cancelled")
+
+        val error = assertFailsWith<CancellationException> { repository.deleteFolderById(1) }
+
+        assertEquals("cancelled", error.message)
+        assertEquals(1, repository.getAllFolders().first().size)
     }
 }
