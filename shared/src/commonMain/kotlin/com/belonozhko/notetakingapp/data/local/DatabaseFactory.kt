@@ -11,6 +11,9 @@ import kotlinx.coroutines.Dispatchers
 fun buildAppDatabase(builder: RoomDatabase.Builder<AppDatabase>): AppDatabase {
     return builder
         .addMigrations(MIGRATION_1_2)
+        // Локальная база — только кэш облака: при смене схемы без миграции
+        // её проще пересоздать, данные подтянутся синхронизацией.
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

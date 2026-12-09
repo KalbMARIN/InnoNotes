@@ -12,6 +12,7 @@ import com.belonozhko.notetakingapp.domain.repository.FolderRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.Instant
 
 
 class FolderRepositoryImpl(
@@ -26,36 +27,37 @@ class FolderRepositoryImpl(
         }
     }
 
-    // 2. Новая функция: скачиваем из облака и кладем в локальную БД
-    override suspend fun syncFolders() {
-        try {
-            // Запрашиваем данные из таблицы folders в Supabase
-            val dtos = remote.fetchAll()
-
-            // Преобразуем сетевые модели (DTO) в локальные сущности (Entity)
-            val entities = dtos.map { dto ->
-                // Безопасно парсим ISO-строку даты в Long (миллисекунды)
-                val createdAtMs = try {
-                    dto.createdAt?.let { kotlinx.datetime.Instant.parse(it).toEpochMilliseconds() }
-                        ?: System.currentTimeMillis()
-                } catch (e: Exception) {
-                    System.currentTimeMillis()
-                }
-
-                // Создаем объект со всеми обязательными полями
-                FolderEntity(
-                    id = dto.id ?: 0L,
-                    name = dto.name,
-                    createdAt = createdAtMs
-                )
-            }
-
-            // Сохраняем обновленный список в Room
-            folderDao.upsertAll(entities)
+    // 2. Скачиваем список из облака и делаем кэш его копией:
+    // папки, которых на сервере больше нет (удалены или доступ забрали), уходят вместе с заметками.
+    override suspend fun syncFolders(): Result<Unit> {
+        val dtos = try {
+            remote.fetchAll()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            println("Ошибка синхронизации: ${e.message}")
+            return Result.failure(e)
         }
+        val entities = dtos.map { dto ->
+            val id = dto.id
+            val ownerId = dto.userId
+            if (id == null || ownerId == null) {
+                return Result.failure(IllegalStateException("Supabase вернул папку без id или user_id"))
+            }
+            FolderEntity(
+                id = id,
+                name = dto.name,
+                createdAt = parseCreatedAt(dto.createdAt),
+                ownerId = ownerId,
+                memberCount = dto.members.firstOrNull()?.count?.toInt() ?: 0
+            )
+        }
+        folderDao.replaceAll(entities)
+        return Result.success(Unit)
     }
+
+    private fun parseCreatedAt(value: String?): Long =
+        value?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() }
+            ?: System.currentTimeMillis()
 
     // 3. Создаем в облаке -> сохраняем локально с облачным ID.
     // Без сети папку не сохраняем: локальный id потом совпал бы с чужим id из облака.
@@ -70,7 +72,9 @@ class FolderRepositoryImpl(
         }
         val serverId = savedDto.id
             ?: throw FolderSaveException(IllegalStateException("Supabase вернул папку без id"))
-        folderDao.upsertFolder(folder.toEntity().copy(id = serverId))
+        val ownerId = savedDto.userId
+            ?: throw FolderSaveException(IllegalStateException("Supabase вернул папку без user_id"))
+        folderDao.upsertFolder(folder.toEntity().copy(id = serverId, ownerId = ownerId, memberCount = 0))
     }
 
     // 4. Удаляем в облаке -> удаляем локально.
