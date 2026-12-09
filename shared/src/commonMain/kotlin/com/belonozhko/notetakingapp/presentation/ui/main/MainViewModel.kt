@@ -2,6 +2,7 @@ package com.belonozhko.notetakingapp.presentation.ui.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.belonozhko.notetakingapp.domain.exceptions.FolderDeleteException
 import com.belonozhko.notetakingapp.domain.exceptions.FolderSaveException
 import com.belonozhko.notetakingapp.domain.exceptions.InvalidFolderException
 import com.belonozhko.notetakingapp.domain.usecase.auth.SignOutUseCase
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.error_empty_folder_name
+import notetakingapp.shared.generated.resources.error_folder_delete_failed
 import notetakingapp.shared.generated.resources.error_folder_save_failed
 
 class MainViewModel(
@@ -89,8 +91,17 @@ class MainViewModel(
 
     fun deleteFolder(id: Long) {
         viewModelScope.launch {
-            deleteFolderUseCase(id)
+            try {
+                deleteFolderUseCase(id)
+            } catch (e: FolderDeleteException) {
+                // Папка осталась и в облаке, и локально — сообщаем, что удаление не прошло.
+                _state.update { it.copy(deleteErrorMessage = Res.string.error_folder_delete_failed) }
+            }
         }
+    }
+
+    fun onDeleteErrorShown() {
+        _state.update { it.copy(deleteErrorMessage = null) }
     }
 
     fun dismissError() {

@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 class FakeFolderRepository(
     var insertFailWith: Throwable? = null,
+    var deleteFailWith: Throwable? = null,
 ) : FolderRepository {
 
     val folders = MutableStateFlow<List<Folder>>(emptyList())
@@ -20,6 +21,7 @@ class FakeFolderRepository(
     }
 
     override suspend fun deleteFolderById(id: Long) {
+        deleteFailWith?.let { throw it }
         folders.value = folders.value.filterNot { it.id == id }
     }
 

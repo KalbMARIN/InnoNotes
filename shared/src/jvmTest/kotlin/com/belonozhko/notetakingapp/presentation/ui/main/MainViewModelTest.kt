@@ -1,6 +1,8 @@
 package com.belonozhko.notetakingapp.presentation.ui.main
 
+import com.belonozhko.notetakingapp.domain.exceptions.FolderDeleteException
 import com.belonozhko.notetakingapp.domain.exceptions.FolderSaveException
+import com.belonozhko.notetakingapp.domain.model.Folder
 import com.belonozhko.notetakingapp.domain.usecase.auth.SignOutUseCase
 import com.belonozhko.notetakingapp.domain.usecase.folder.DeleteFolderUseCase
 import com.belonozhko.notetakingapp.domain.usecase.folder.GetFoldersUseCase
@@ -14,6 +16,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import notetakingapp.shared.generated.resources.Res
+import notetakingapp.shared.generated.resources.error_folder_delete_failed
 import notetakingapp.shared.generated.resources.error_folder_save_failed
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -73,5 +76,30 @@ class MainViewModelTest {
         viewModel.onAddDialogVisibilityChange(true)
 
         assertNull(viewModel.state.value.errorMessage)
+    }
+
+    @Test
+    fun `deleteFolder failure shows delete error and keeps folder`() {
+        folderRepository.folders.value = listOf(Folder(id = 1, name = "Work", createdAt = 0))
+        folderRepository.deleteFailWith = FolderDeleteException(RuntimeException("offline"))
+        val viewModel = createViewModel()
+
+        viewModel.deleteFolder(1)
+
+        val state = viewModel.state.value
+        assertEquals(Res.string.error_folder_delete_failed, state.deleteErrorMessage)
+        assertEquals(listOf(1L), state.folders.map { it.id })
+    }
+
+    @Test
+    fun `delete error is cleared after it is shown`() {
+        folderRepository.folders.value = listOf(Folder(id = 1, name = "Work", createdAt = 0))
+        folderRepository.deleteFailWith = FolderDeleteException(RuntimeException("offline"))
+        val viewModel = createViewModel()
+        viewModel.deleteFolder(1)
+
+        viewModel.onDeleteErrorShown()
+
+        assertNull(viewModel.state.value.deleteErrorMessage)
     }
 }
