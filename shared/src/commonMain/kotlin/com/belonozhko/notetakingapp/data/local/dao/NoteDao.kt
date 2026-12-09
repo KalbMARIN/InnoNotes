@@ -44,6 +44,27 @@ interface NoteDao {
         return finalNoteId
     }
 
+    /**
+     * Приводит заметки папки к серверному состоянию: удаляет локальные заметки,
+     * которых нет в списке, затем обновляет или вставляет каждую заметку с её блоками.
+     */
+    @Transaction
+    suspend fun replaceNotesForFolder(folderId: Long, notes: List<NoteWithBlocks>) {
+        val keepIds = notes.map { it.note.id }
+        if (keepIds.isEmpty()) {
+            deleteNotesByFolder(folderId)
+        } else {
+            deleteNotesByFolderExcept(folderId, keepIds)
+        }
+        notes.forEach { upsertNoteWithBlocks(it.note, it.blocks) }
+    }
+
+    @Query("DELETE FROM notes WHERE folderId = :folderId")
+    suspend fun deleteNotesByFolder(folderId: Long)
+
+    @Query("DELETE FROM notes WHERE folderId = :folderId AND id NOT IN (:keepIds)")
+    suspend fun deleteNotesByFolderExcept(folderId: Long, keepIds: List<Long>)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertBlocks(blocks: List<NoteBlockEntity>)
 
