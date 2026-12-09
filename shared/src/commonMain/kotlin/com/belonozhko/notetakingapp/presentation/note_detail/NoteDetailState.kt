@@ -7,7 +7,10 @@ data class NoteDetailState(
     val title: String = "",
     val blocks: List<NoteBlock> = emptyList(),
     val isLoading: Boolean = false,
+    /** Ошибка пустого заголовка: показывается под полем заголовка. */
     val errorMessage: StringResource? = null,
+    /** Ошибка сохранения в облако: показывается в snackbar, введённый текст остаётся. */
+    val saveError: StringResource? = null,
     val originalCreatedAt: Long? = null,
     val isNewNote: Boolean = true
 )

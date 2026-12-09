@@ -7,6 +7,7 @@ import com.belonozhko.notetakingapp.domain.model.NoteBlock
 import com.belonozhko.notetakingapp.domain.usecase.note.DeleteNoteUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.GetNotesByFolderUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.InsertNoteUseCase
+import com.belonozhko.notetakingapp.domain.usecase.note.SyncNotesUseCase
 import com.belonozhko.notetakingapp.presentation.mapper.toUi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,11 +18,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.error_empty_note_title
+import notetakingapp.shared.generated.resources.error_refresh_failed
 
 class NoteListViewModel(
     private val getNotesByFolderUseCase: GetNotesByFolderUseCase,
     private val insertNoteUseCase: InsertNoteUseCase,
     private val deleteNoteUseCase: DeleteNoteUseCase,
+    private val syncNotesUseCase: SyncNotesUseCase,
     private val folderId: Long
 ) : ViewModel() {
 
@@ -30,6 +33,26 @@ class NoteListViewModel(
 
     init {
         loadNotes(folderId)
+        refresh()
+    }
+
+    /** Подтягивает заметки папки из облака. При ошибке кэш остаётся, показывается сообщение. */
+    fun refresh() {
+        if (_state.value.isRefreshing) return
+        _state.update { it.copy(isRefreshing = true) }
+        viewModelScope.launch {
+            val result = syncNotesUseCase(folderId)
+            _state.update {
+                it.copy(
+                    isRefreshing = false,
+                    refreshError = if (result.isFailure) Res.string.error_refresh_failed else null
+                )
+            }
+        }
+    }
+
+    fun onRefreshErrorShown() {
+        _state.update { it.copy(refreshError = null) }
     }
 
     private fun loadNotes(folderId: Long) {

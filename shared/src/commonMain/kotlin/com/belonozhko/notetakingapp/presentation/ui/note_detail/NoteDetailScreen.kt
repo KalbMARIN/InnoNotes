@@ -1,5 +1,6 @@
 package com.belonozhko.notetakingapp.presentation.ui.note_detail
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,12 +11,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.CircularProgressIndicator
@@ -26,15 +29,22 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import coil3.compose.SubcomposeAsyncImage
 import com.belonozhko.notetakingapp.domain.model.NoteBlock
 import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailState
 import com.belonozhko.notetakingapp.presentation.ui.rememberImagePicker
@@ -44,10 +54,12 @@ import notetakingapp.shared.generated.resources.button_add_text
 import notetakingapp.shared.generated.resources.common_back
 import notetakingapp.shared.generated.resources.common_save
 import notetakingapp.shared.generated.resources.content_description_delete_block
+import notetakingapp.shared.generated.resources.image_unavailable
 import notetakingapp.shared.generated.resources.note_block_text_placeholder
 import notetakingapp.shared.generated.resources.note_detail_label_title
 import notetakingapp.shared.generated.resources.note_detail_title_edit
 import notetakingapp.shared.generated.resources.note_detail_title_new
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 
@@ -61,8 +73,18 @@ fun NoteDetailScreen(
     onAddImageBlock: (url: String) -> Unit,
     onDeleteBlock: (blockId: String) -> Unit,
     onSaveClick: () -> Unit,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onSaveErrorShown: () -> Unit
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    // Ошибка сохранения в облако — в snackbar; ошибка пустого заголовка остаётся под полем.
+    LaunchedEffect(state.saveError) {
+        val error = state.saveError ?: return@LaunchedEffect
+        // Сначала показываем, потом сбрасываем: сброс меняет ключ эффекта и отменил бы показ.
+        snackbarHostState.showSnackbar(getString(error))
+        onSaveErrorShown()
+    }
 
     val imagePicker = rememberImagePicker { selectedPath ->
         if (selectedPath != null) {
@@ -71,6 +93,7 @@ fun NoteDetailScreen(
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -161,13 +184,16 @@ fun NoteDetailScreen(
                                         )
                                     }
                                     is NoteBlock.Image -> {
-                                        AsyncImage(
+                                        SubcomposeAsyncImage(
                                             model = block.imageUrl,
                                             contentDescription = null,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .heightIn(max = 400.dp),
-                                            contentScale = ContentScale.Fit
+                                            contentScale = ContentScale.Fit,
+                                            // Картинка хранится только на устройстве автора (путь к файлу),
+                                            // на других устройствах её не открыть — показываем заглушку.
+                                            error = { ImageUnavailablePlaceholder() }
                                         )
                                     }
                                 }
@@ -209,5 +235,31 @@ fun NoteDetailScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ImageUnavailablePlaceholder() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Default.BrokenImage,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(32.dp)
+        )
+        Text(
+            text = stringResource(Res.string.image_unavailable),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
     }
 }

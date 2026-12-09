@@ -3,6 +3,8 @@ package com.belonozhko.notetakingapp.presentation.note_detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.belonozhko.notetakingapp.domain.exceptions.InvalidNoteException
+import com.belonozhko.notetakingapp.domain.exceptions.NoteSaveException
+import com.belonozhko.notetakingapp.domain.exceptions.NoteUnavailableException
 import com.belonozhko.notetakingapp.domain.model.NoteBlock
 import com.belonozhko.notetakingapp.domain.usecase.note.GetNoteByIdUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.InsertNoteUseCase
@@ -15,6 +17,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.error_empty_note_title
+import notetakingapp.shared.generated.resources.error_note_save_failed
+import notetakingapp.shared.generated.resources.error_note_unavailable
 
 
 sealed interface NoteDetailEffect {
@@ -134,14 +138,23 @@ class NoteDetailViewModel(
                     originalCreatedAt = currentState.originalCreatedAt
                 )
 
-                _state.update { it.copy(errorMessage = null) }
+                _state.update { it.copy(errorMessage = null, saveError = null) }
 
                 _effect.emit(NoteDetailEffect.NavigateBack)
 
             } catch (e: InvalidNoteException) {
                 _state.update { it.copy(errorMessage = Res.string.error_empty_note_title) }
+            } catch (e: NoteSaveException) {
+                // Остаёмся на экране: текст не потерян, сохранение можно повторить.
+                _state.update { it.copy(saveError = Res.string.error_note_save_failed) }
+            } catch (e: NoteUnavailableException) {
+                _state.update { it.copy(saveError = Res.string.error_note_unavailable) }
             }
         }
+    }
+
+    fun onSaveErrorShown() {
+        _state.update { it.copy(saveError = null) }
     }
 
     fun dismissError() {
