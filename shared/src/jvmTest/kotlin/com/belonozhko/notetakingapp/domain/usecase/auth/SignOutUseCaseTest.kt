@@ -4,8 +4,12 @@ import com.belonozhko.notetakingapp.data.local.AppDatabase
 import com.belonozhko.notetakingapp.data.local.entity.FolderEntity
 import com.belonozhko.notetakingapp.data.repository.LocalCacheRepositoryImpl
 import com.belonozhko.notetakingapp.testutil.FakeAuthRepository
+import com.belonozhko.notetakingapp.testutil.FakeLocalCacheRepository
 import com.belonozhko.notetakingapp.testutil.createInMemoryDatabase
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -53,5 +57,17 @@ class SignOutUseCaseTest {
 
         assertTrue(db.folderDao().getAllFolders().first().isEmpty())
         assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `signOut clears cache even when caller scope is cancelled during sign-out`() = runTest {
+        val cache = FakeLocalCacheRepository(owner = "u1")
+        // Supabase выставляет NotAuthenticated внутри signOut(), навигация закрывает экран
+        // и отменяет viewModelScope, в котором идёт выход.
+        authRepository.onSignOut = { currentCoroutineContext().cancel() }
+
+        launch { SignOutUseCase(authRepository, cache)() }.join()
+
+        assertEquals(1, cache.clearCount)
     }
 }

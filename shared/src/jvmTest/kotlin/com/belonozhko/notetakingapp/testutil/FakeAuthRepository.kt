@@ -19,7 +19,13 @@ class FakeAuthRepository(
 
     override suspend fun signIn(email: String, password: String): Result<Unit> = signInResult
 
-    override suspend fun signOut(): Result<Unit> = signOutResult
+    /** Вызывается внутри signOut(), например чтобы смоделировать уход с экрана. */
+    var onSignOut: suspend () -> Unit = {}
+
+    override suspend fun signOut(): Result<Unit> {
+        onSignOut()
+        return signOutResult
+    }
 
     override fun getAuthStatus(): Flow<AuthStatus> = authStatus
 
