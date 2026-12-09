@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -251,11 +252,12 @@ fun NoteDetailScreen(
 
 @Composable
 private fun ImageUnavailablePlaceholder() {
+    // Светло-серые цвета как у карточек: surfaceVariant в теме приложения тёмный, текст на нём не читается.
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .background(Color(0xFFEDEDF2))
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -263,13 +265,13 @@ private fun ImageUnavailablePlaceholder() {
         Icon(
             imageVector = Icons.Default.BrokenImage,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = Color(0xFF8E8EA0),
             modifier = Modifier.size(32.dp)
         )
         Text(
             text = stringResource(Res.string.image_unavailable),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = Color(0xFF6E6E80),
             textAlign = TextAlign.Center
         )
     }
