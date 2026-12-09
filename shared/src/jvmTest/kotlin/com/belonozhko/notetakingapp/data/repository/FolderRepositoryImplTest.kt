@@ -1,0 +1,58 @@
+package com.belonozhko.notetakingapp.data.repository
+
+import com.belonozhko.notetakingapp.data.local.AppDatabase
+import com.belonozhko.notetakingapp.data.local.entity.FolderEntity
+import com.belonozhko.notetakingapp.data.local.entity.NoteEntity
+import com.belonozhko.notetakingapp.data.model.FolderDto
+import com.belonozhko.notetakingapp.testutil.FakeFolderRemoteDataSource
+import com.belonozhko.notetakingapp.testutil.createInMemoryDatabase
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class FolderRepositoryImplTest {
+
+    private lateinit var db: AppDatabase
+    private lateinit var remote: FakeFolderRemoteDataSource
+    private lateinit var repository: FolderRepositoryImpl
+
+    @BeforeTest
+    fun setUp() {
+        db = createInMemoryDatabase()
+        remote = FakeFolderRemoteDataSource()
+        repository = FolderRepositoryImpl(db.folderDao(), remote)
+    }
+
+    @AfterTest
+    fun tearDown() {
+        db.close()
+    }
+
+    @Test
+    fun `syncFolders keeps notes of already synced folder`() = runTest {
+        db.folderDao().upsertFolder(FolderEntity(id = 1, name = "Work", createdAt = 0))
+        db.noteDao().insertNote(NoteEntity(folderId = 1, title = "N", createdAt = 0, updatedAt = 0))
+        remote.folders = listOf(FolderDto(id = 1, name = "Work", createdAt = "2026-12-01T10:00:00Z"))
+        repository.syncFolders()
+        assertEquals(1, db.noteDao().getNotesByFolder(1).first().size)
+    }
+
+    @Test
+    fun `syncFolders updates folder name from server`() = runTest {
+        db.folderDao().upsertFolder(FolderEntity(id = 1, name = "Old", createdAt = 0))
+        remote.folders = listOf(FolderDto(id = 1, name = "New"))
+        repository.syncFolders()
+        assertEquals("New", repository.getAllFolders().first().single().name)
+    }
+
+    @Test
+    fun `syncFolders failure keeps local data`() = runTest {
+        db.folderDao().upsertFolder(FolderEntity(id = 1, name = "Work", createdAt = 0))
+        remote.failWith = RuntimeException("offline")
+        repository.syncFolders()
+        assertEquals(listOf("Work"), repository.getAllFolders().first().map { it.name })
+    }
+}
