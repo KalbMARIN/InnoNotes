@@ -43,4 +43,15 @@
     <string name="folder_note_date_placeholder">22.09.2022</string>
 
     <string name="content_description_delete_block">Удалить блок</string>
+
+    <string name="error_empty_fields">Заполните все поля</string>
+    <string name="error_sign_in">Ошибка входа: %1$s</string>
+    <string name="error_sign_up">Ошибка регистрации: %1$s</string>
+
+    <string name="email_hint">Email</string>
+    <string name="password_hint">Пароль</string>
+    <string name="btn_sign_in">Войти</string>
+    <string name="btn_sign_up">Регистрация</string>
+
+    <string name="action_sign_out">Выйти</string>
 </resources>

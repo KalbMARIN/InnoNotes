@@ -49,9 +49,27 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.navigation.compose)
             implementation(libs.coil.compose)
+
+            val supabaseVersion = "3.0.0"
+            implementation(project.dependencies.platform("io.github.jan-tennert.supabase:bom:$supabaseVersion"))
+            implementation("io.github.jan-tennert.supabase:auth-kt")
+            implementation("io.github.jan-tennert.supabase:postgrest-kt")
+            implementation("io.ktor:ktor-client-cio:3.5.2")
+            api("org.jetbrains.kotlinx:kotlinx-datetime:0.5.0!!")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+        }
+
+        jvmMain.dependencies {
+            // Убираем красные предупреждения логгера
+            implementation("org.slf4j:slf4j-simple:2.0.19")
+
+            // Дублируем datetime для JVM, чтобы исправить ClassNotFoundException
+            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.5.0!!")
+
+            // Также для Supabase на JVM иногда требуется явно указать движок сериализации
+            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
         }
     }
 }

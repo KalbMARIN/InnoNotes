@@ -28,6 +28,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -40,6 +42,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.belonozhko.notetakingapp.presentation.model.FolderUiModel
 import notetakingapp.shared.generated.resources.Res
+import notetakingapp.shared.generated.resources.action_sign_out
 import notetakingapp.shared.generated.resources.common_add
 import notetakingapp.shared.generated.resources.common_cancel
 import notetakingapp.shared.generated.resources.common_create
@@ -77,7 +84,8 @@ fun MainScreen(
     onFolderClick: (Long) -> Unit,
     onAddFolderClick: () -> Unit,
     onDialogVisibilityChange: (Boolean) -> Unit,
-    onFolderNameChange: (String) -> Unit
+    onFolderNameChange: (String) -> Unit,
+    onSignOutClick: () -> Unit
 ) {
 
 
@@ -196,7 +204,10 @@ fun MainScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            MainHeader(userName = state.userName)
+            MainHeader(
+                userName = state.userName,
+                onSignOutClick = onSignOutClick
+            )
             FoldersGrid(
                 folders = state.folders,
                 onFolderClick = onFolderClick
@@ -206,7 +217,11 @@ fun MainScreen(
 }
 
 @Composable
-fun MainHeader(userName: String) {
+fun MainHeader(
+    userName: String,
+    onSignOutClick: () -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -235,7 +250,20 @@ fun MainHeader(userName: String) {
                 .size(52.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(Color.LightGray)
+                .clickable { expanded = true }
         )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.action_sign_out)) },
+                onClick = {
+                    expanded = false
+                    onSignOutClick()
+                }
+            )
+        }
     }
 }
 

@@ -1,14 +1,23 @@
 package com.belonozhko.notetakingapp.presentation.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.belonozhko.notetakingapp.domain.repository.AuthStatus
+import com.belonozhko.notetakingapp.presentation.RootViewModel
+import com.belonozhko.notetakingapp.presentation.auth.AuthScreen
+import com.belonozhko.notetakingapp.presentation.auth.AuthViewModel
 import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailEffect
 
 
@@ -28,17 +37,71 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 fun AppNavigation() {
+    val rootViewModel = koinViewModel<RootViewModel>()
+    val authStatus by rootViewModel.authStatus.collectAsState()
     val navController = rememberNavController()
+
+// Пока SDK читает токен из защищенного хранилища, показываем индикатор загрузки
+    if (authStatus == AuthStatus.LOADING) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        return // Ждем, пока статус не изменится
+    }
+
+
+
+
+    // Динамически выбираем стартовый экран
+    val startScreen = if (authStatus == AuthStatus.AUTHENTICATED) {
+        Screen.Main.route
+    } else {
+        Screen.Onboarding.route
+    }
+
+    // 4. Умный эффект слежения за статусом
+    LaunchedEffect(authStatus) {
+        // Узнаем, на каком экране мы находимся прямо сейчас
+        val currentRoute = navController.currentBackStackEntry?.destination?.route
+
+        // Считаем, что мы "внутри" приложения, если мы НЕ на онбординге и НЕ на авторизации
+        val isInsideApp = currentRoute != null &&
+                currentRoute != Screen.Onboarding.route &&
+                currentRoute != Screen.Auth.route
+
+        // Принудительно выкидываем на логин только при реальном логауте
+        if (authStatus == AuthStatus.UNAUTHENTICATED && isInsideApp) {
+            navController.navigate(Screen.Auth.route) {
+                popUpTo(0) { inclusive = true }
+            }
+        }
+    }
+
+
 
     NavHost(
         navController = navController,
-        startDestination = Screen.Onboarding.route
+        startDestination = startScreen
     ) {
         composable(route = Screen.Onboarding.route) {
             OnboardingScreen(
                 onContinueClicked = {
-                    navController.navigate(Screen.Main.route) {
+                    navController.navigate(Screen.Auth.route) {
                         popUpTo(Screen.Onboarding.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(route = Screen.Auth.route) {
+            val viewModel = koinViewModel<AuthViewModel>()
+
+            AuthScreen(
+                viewModel = viewModel,
+                onAuthSuccess = {
+                    // При успешном входе переходим на Main и очищаем Auth из стека
+                    navController.navigate(Screen.Main.route) {
+                        popUpTo(Screen.Auth.route) { inclusive = true }
                     }
                 }
             )
@@ -56,7 +119,8 @@ fun AppNavigation() {
                 },
                 onAddFolderClick = viewModel::addFolder,
                 onDialogVisibilityChange = viewModel::onAddDialogVisibilityChange,
-                onFolderNameChange = viewModel::onNewFolderNameChange
+                onFolderNameChange = viewModel::onNewFolderNameChange,
+                onSignOutClick = viewModel::signOut
             )
         }
 

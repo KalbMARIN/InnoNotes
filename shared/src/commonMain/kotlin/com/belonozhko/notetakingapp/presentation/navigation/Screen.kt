@@ -2,6 +2,8 @@ package com.belonozhko.notetakingapp.presentation.navigation
 
 sealed class Screen(val route: String) {
 
+    object Auth : Screen("auth_route")
+
     data object Onboarding : Screen("onboarding")
 
 

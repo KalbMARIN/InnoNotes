@@ -15,6 +15,7 @@ junit = "4.13.2"
 koinCore = "4.2.2"
 kotlin = "2.4.0"
 kotlinx-coroutines = "1.11.0"
+kotlinxDatetime = "0.8.0"
 ksp = "2.3.9"
 material3 = "1.11.0-alpha07"
 navigationCompose = "2.9.2"
@@ -27,6 +28,7 @@ navigation3 = "1.1.0-alpha01"
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilCompose" }
 koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koinCore" }
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koinCore" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
 material-icons-extended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "materialIconsExtended" }
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3" }

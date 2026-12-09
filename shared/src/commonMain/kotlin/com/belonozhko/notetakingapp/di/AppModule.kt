@@ -20,16 +20,33 @@ import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailViewModel
 import com.belonozhko.notetakingapp.presentation.note_list.NoteListViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+import com.belonozhko.notetakingapp.data.remote.provideSupabaseClient
+import com.belonozhko.notetakingapp.data.repository.AuthRepositoryImpl
+import com.belonozhko.notetakingapp.domain.repository.AuthRepository
+import com.belonozhko.notetakingapp.domain.usecase.auth.GetAuthStatusUseCase
+import com.belonozhko.notetakingapp.domain.usecase.auth.SignInUseCase
+import com.belonozhko.notetakingapp.domain.usecase.auth.SignOutUseCase
+import com.belonozhko.notetakingapp.domain.usecase.auth.SignUpUseCase
+import com.belonozhko.notetakingapp.domain.usecase.folder.SyncFoldersUseCase
+import com.belonozhko.notetakingapp.presentation.RootViewModel
+import com.belonozhko.notetakingapp.presentation.auth.AuthViewModel
 
 val dataModule = module {
 
     single<AppDatabase> { createAppDatabase() }
 
+    single { provideSupabaseClient() }
+
     single<FolderDao> { get<AppDatabase>().folderDao() }
     single<NoteDao> { get<AppDatabase>().noteDao() }
 
-    single<FolderRepository> { FolderRepositoryImpl(folderDao = get()) }
+    single<FolderRepository> { FolderRepositoryImpl(folderDao = get(), supabase = get()) }
     single<NoteRepository> { NoteRepositoryImpl(noteDao = get()) }
+
+    single<AuthRepository> { AuthRepositoryImpl(supabase = get()) }
+
+    factory { SignInUseCase(repository = get()) }
+    factory { SignUpUseCase(repository = get()) }
 }
 
 
@@ -38,15 +55,31 @@ val domainModule = module {
     factory { InsertFolderUseCase(repository = get()) }
     factory { DeleteFolderUseCase(repository = get()) }
 
+    factory { SignOutUseCase(repository = get()) }
+    factory { SyncFoldersUseCase(get()) }
+
     factory { GetNotesByFolderUseCase(repository = get()) }
     factory { GetNoteByIdUseCase(repository = get()) }
     factory { InsertNoteUseCase(repository = get()) }
     factory { DeleteNoteUseCase(repository = get()) }
+
+    factory { GetAuthStatusUseCase(repository = get()) }
 }
 
 
 val presentationModule = module {
-    viewModel { MainViewModel(get(), get(), get()) }
+    viewModel { RootViewModel(getAuthStatusUseCase = get()) }
+
+    viewModel {
+        MainViewModel(
+            get(),
+            get(),
+            get(),
+            get(),
+            get()
+        )
+
+    }
 
     viewModel { (folderId: Long) ->
         NoteListViewModel(
@@ -65,6 +98,8 @@ val presentationModule = module {
             noteId = noteId
         )
     }
+
+    viewModel { AuthViewModel(signInUseCase = get(), signUpUseCase = get()) }
 }
 
 val appModules = listOf(dataModule, domainModule, presentationModule)

@@ -8,4 +8,5 @@ interface FolderRepository {
     fun getAllFolders(): Flow<List<Folder>>
     suspend fun insertFolder(folder: Folder)
     suspend fun deleteFolderById(id: Long)
+    suspend fun syncFolders()
 }

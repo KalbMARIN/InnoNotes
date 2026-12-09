@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.Flow
 interface FolderDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(folders: List<FolderEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFolder(folder: FolderEntity)
 
     @Query("SELECT * FROM folders ORDER BY createdAt DESC")
