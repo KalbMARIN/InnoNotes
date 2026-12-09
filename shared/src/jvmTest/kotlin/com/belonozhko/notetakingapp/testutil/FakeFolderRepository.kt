@@ -1,0 +1,27 @@
+package com.belonozhko.notetakingapp.testutil
+
+import com.belonozhko.notetakingapp.domain.model.Folder
+import com.belonozhko.notetakingapp.domain.repository.FolderRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+
+class FakeFolderRepository(
+    var insertFailWith: Throwable? = null,
+) : FolderRepository {
+
+    val folders = MutableStateFlow<List<Folder>>(emptyList())
+    private var nextId = 1L
+
+    override fun getAllFolders(): Flow<List<Folder>> = folders
+
+    override suspend fun insertFolder(folder: Folder) {
+        insertFailWith?.let { throw it }
+        folders.value = folders.value + folder.copy(id = nextId++)
+    }
+
+    override suspend fun deleteFolderById(id: Long) {
+        folders.value = folders.value.filterNot { it.id == id }
+    }
+
+    override suspend fun syncFolders() = Unit
+}

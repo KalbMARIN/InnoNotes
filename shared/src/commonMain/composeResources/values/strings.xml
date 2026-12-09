@@ -14,6 +14,7 @@
     <string name="note_block_image_placeholder">Картинка: %1$s</string>
 
     <string name="error_empty_folder_name">Имя папки не может быть пустым</string>
+    <string name="error_folder_save_failed">Не удалось создать папку. Проверьте подключение к интернету.</string>
     <string name="error_empty_note_title">Заголовок заметки не может быть пустым</string>
 
     <string name="note_detail_title_new">Новая заметка</string>

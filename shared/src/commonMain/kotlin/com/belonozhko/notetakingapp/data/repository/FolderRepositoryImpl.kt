@@ -5,8 +5,10 @@ import com.belonozhko.notetakingapp.data.local.entity.FolderEntity
 import com.belonozhko.notetakingapp.data.mapper.toDomain
 import com.belonozhko.notetakingapp.data.mapper.toEntity
 import com.belonozhko.notetakingapp.data.remote.FolderRemoteDataSource
+import com.belonozhko.notetakingapp.domain.exceptions.FolderSaveException
 import com.belonozhko.notetakingapp.domain.model.Folder
 import com.belonozhko.notetakingapp.domain.repository.FolderRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -54,21 +56,20 @@ class FolderRepositoryImpl(
         }
     }
 
-    // 3. Создаем в облаке -> сохраняем локально
+    // 3. Создаем в облаке -> сохраняем локально с облачным ID.
+    // Без сети папку не сохраняем: локальный id потом совпал бы с чужим id из облака.
+    // Настоящий offline-first (UUID на клиенте + очередь отправки) — отдельной задачей.
     override suspend fun insertFolder(folder: Folder) {
-        try {
-            // Отправляем в Supabase и получаем созданный объект (с ID)
-            val savedDto = remote.create(folder.name)
-
-            // Сохраняем в локальную БД уже с правильным облачным ID
-            val entityToSave = folder.toEntity().copy(id = savedDto.id ?: 0L)
-            folderDao.upsertFolder(entityToSave)
-
+        val savedDto = try {
+            remote.create(folder.name)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            // Если нет сети, можно сохранить локально с временным отрицательным ID
-            // и отправить позже (продвинутый вариант)
-            folderDao.upsertFolder(folder.toEntity())
+            throw FolderSaveException(e)
         }
+        val serverId = savedDto.id
+            ?: throw FolderSaveException(IllegalStateException("Supabase вернул папку без id"))
+        folderDao.upsertFolder(folder.toEntity().copy(id = serverId))
     }
 
     override suspend fun deleteFolderById(id: Long) {
