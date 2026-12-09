@@ -397,21 +397,12 @@ fun FolderCardPlaceholder(
                 modifier = Modifier.padding((24 * scale).dp)
             ) {
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size((52 * scale).dp)
-                            .clip(CircleShape)
-                            .background(folderColor)
-                    )
-                    Spacer(Modifier.weight(1f))
-                    if (folder.isShared) {
-                        SharedBadge()
-                    }
-                }
+                Box(
+                    modifier = Modifier
+                        .size((52 * scale).dp)
+                        .clip(CircleShape)
+                        .background(folderColor)
+                )
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = folder.name,
@@ -420,11 +411,18 @@ fun FolderCardPlaceholder(
                     color = Color(0xFF1E1E2D)
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(Res.string.main_folder_type_label),
-                    color = Color.Gray,
-                    fontSize = 12.sp
-                )
+                // Бейдж стоит в строке подписи: в правом верхнем углу его обрезал бы вырез папки.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(Res.string.main_folder_type_label),
+                        color = Color.Gray,
+                        fontSize = 12.sp
+                    )
+                    if (folder.isShared) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        SharedBadge()
+                    }
+                }
             }
         }
     }
@@ -442,6 +440,6 @@ private fun SharedBadge() {
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .background(primaryColor.copy(alpha = 0.1f))
-            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .padding(horizontal = 8.dp, vertical = 2.dp)
     )
 }
