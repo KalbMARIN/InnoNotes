@@ -3,6 +3,8 @@
 -- Скрипт работает в транзакции и в конце делает rollback: тестовые пользователи,
 -- папки и заметки в базе не остаются. Любая нарушенная проверка бросает
 -- исключение 'FAIL: <имя проверки>', и транзакция откатывается.
+-- Ожидаемые ошибки функций проверяются и по тексту, и по полю hint:
+-- клиент может сравнивать код ошибки точно, по hint.
 
 begin;
 
@@ -111,6 +113,7 @@ do $$
 declare
   fid bigint := current_setting('sharecheck.fid')::bigint;
   own_fid bigint;
+  h text;
 begin
   insert into public.folders (name) values ('sharecheck b folder') returning id into own_fid;
   update public.notes set folder_id = own_fid
@@ -118,8 +121,9 @@ begin
   raise exception 'FAIL: member_cannot_move_note (update succeeded)';
 exception when others then
   if sqlerrm like 'FAIL:%' then raise; end if;
-  if sqlerrm <> 'note_move_forbidden' then
-    raise exception 'FAIL: member_cannot_move_note: got %', sqlerrm;
+  get stacked diagnostics h = pg_exception_hint;
+  if sqlerrm <> 'note_move_forbidden' or h is distinct from 'note_move_forbidden' then
+    raise exception 'FAIL: member_cannot_move_note: got % (hint %)', sqlerrm, h;
   end if;
 end $$;
 
@@ -159,23 +163,29 @@ end $$;
 
 -- ===== non_owner_cannot_share =====
 do $$
+declare
+  h text;
 begin
   perform public.share_folder(current_setting('sharecheck.fid')::bigint, 'sharecheck-c@example.com');
   raise exception 'FAIL: non_owner_cannot_share (no error)';
 exception when others then
-  if sqlerrm <> 'not_owner' then
-    raise exception 'FAIL: non_owner_cannot_share: got %', sqlerrm;
+  get stacked diagnostics h = pg_exception_hint;
+  if sqlerrm <> 'not_owner' or h is distinct from 'not_owner' then
+    raise exception 'FAIL: non_owner_cannot_share: got % (hint %)', sqlerrm, h;
   end if;
 end $$;
 
 -- ===== members_list_owner_only (часть 1: участник получает not_owner) =====
 do $$
+declare
+  h text;
 begin
   perform * from public.get_folder_members(current_setting('sharecheck.fid')::bigint);
   raise exception 'FAIL: members_list_owner_only (member got the list)';
 exception when others then
-  if sqlerrm <> 'not_owner' then
-    raise exception 'FAIL: members_list_owner_only: got %', sqlerrm;
+  get stacked diagnostics h = pg_exception_hint;
+  if sqlerrm <> 'not_owner' or h is distinct from 'not_owner' then
+    raise exception 'FAIL: members_list_owner_only: got % (hint %)', sqlerrm, h;
   end if;
 end $$;
 
@@ -213,42 +223,54 @@ end $$;
 set local request.jwt.claims = '{"sub":"a0000000-0000-4000-8000-00000000000a","role":"authenticated"}';
 
 do $$
+declare
+  h text;
 begin
   perform public.share_folder(current_setting('sharecheck.fid')::bigint, 'sharecheck-nobody@example.com');
   raise exception 'FAIL: unknown_email (no error)';
 exception when others then
-  if sqlerrm <> 'user_not_found' then
-    raise exception 'FAIL: unknown_email: got %', sqlerrm;
+  get stacked diagnostics h = pg_exception_hint;
+  if sqlerrm <> 'user_not_found' or h is distinct from 'user_not_found' then
+    raise exception 'FAIL: unknown_email: got % (hint %)', sqlerrm, h;
   end if;
 end $$;
 
 do $$
+declare
+  h text;
 begin
   perform public.share_folder(current_setting('sharecheck.fid')::bigint, 'sharecheck-u@example.com');
   raise exception 'FAIL: unconfirmed_email (no error)';
 exception when others then
-  if sqlerrm <> 'user_not_found' then
-    raise exception 'FAIL: unconfirmed_email: got %', sqlerrm;
+  get stacked diagnostics h = pg_exception_hint;
+  if sqlerrm <> 'user_not_found' or h is distinct from 'user_not_found' then
+    raise exception 'FAIL: unconfirmed_email: got % (hint %)', sqlerrm, h;
   end if;
 end $$;
 
 do $$
+declare
+  h text;
 begin
   perform public.share_folder(current_setting('sharecheck.fid')::bigint, 'Sharecheck-A@example.com');
   raise exception 'FAIL: share_with_self (no error)';
 exception when others then
-  if sqlerrm <> 'cannot_share_with_self' then
-    raise exception 'FAIL: share_with_self: got %', sqlerrm;
+  get stacked diagnostics h = pg_exception_hint;
+  if sqlerrm <> 'cannot_share_with_self' or h is distinct from 'cannot_share_with_self' then
+    raise exception 'FAIL: share_with_self: got % (hint %)', sqlerrm, h;
   end if;
 end $$;
 
 do $$
+declare
+  h text;
 begin
   perform public.share_folder(current_setting('sharecheck.fid')::bigint, 'sharecheck-b@example.com');
   raise exception 'FAIL: already_member (no error)';
 exception when others then
-  if sqlerrm <> 'already_member' then
-    raise exception 'FAIL: already_member: got %', sqlerrm;
+  get stacked diagnostics h = pg_exception_hint;
+  if sqlerrm <> 'already_member' or h is distinct from 'already_member' then
+    raise exception 'FAIL: already_member: got % (hint %)', sqlerrm, h;
   end if;
 end $$;
 
