@@ -12,6 +12,13 @@ data class FolderDto(
     @SerialName("user_id") val userId: String? = null
 )
 
+/**
+ * Тело запроса на создание папки. Только `name`: `id`, `created_at` и `user_id`
+ * заполняет база (identity, default now(), default auth.uid()).
+ */
+@Serializable
+data class FolderCreateDto(val name: String)
+
 @Serializable
 data class NoteDto(
     val id: Long? = null,

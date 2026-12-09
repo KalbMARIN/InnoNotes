@@ -2,6 +2,7 @@ package com.belonozhko.notetakingapp.presentation.ui.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.belonozhko.notetakingapp.domain.exceptions.FolderSaveException
 import com.belonozhko.notetakingapp.domain.exceptions.InvalidFolderException
 import com.belonozhko.notetakingapp.domain.usecase.auth.SignOutUseCase
 import com.belonozhko.notetakingapp.domain.usecase.folder.DeleteFolderUseCase
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.error_empty_folder_name
+import notetakingapp.shared.generated.resources.error_folder_save_failed
 
 class MainViewModel(
     private val getFoldersUseCase: GetFoldersUseCase,
@@ -64,6 +66,9 @@ class MainViewModel(
 
             } catch (e: InvalidFolderException) {
                 _state.update { it.copy(errorMessage = Res.string.error_empty_folder_name) }
+            } catch (e: FolderSaveException) {
+                // Диалог и введённое имя остаются, чтобы можно было повторить попытку.
+                _state.update { it.copy(errorMessage = Res.string.error_folder_save_failed) }
             }
         }
     }
@@ -72,7 +77,8 @@ class MainViewModel(
         _state.update {
             it.copy(
                 showAddDialog = isVisible,
-                newFolderName = if (isVisible) it.newFolderName else ""
+                newFolderName = if (isVisible) it.newFolderName else "",
+                errorMessage = if (isVisible) it.errorMessage else null
             )
         }
     }

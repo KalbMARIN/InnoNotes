@@ -4,14 +4,19 @@ import com.belonozhko.notetakingapp.data.local.AppDatabase
 import com.belonozhko.notetakingapp.data.local.entity.FolderEntity
 import com.belonozhko.notetakingapp.data.local.entity.NoteEntity
 import com.belonozhko.notetakingapp.data.model.FolderDto
+import com.belonozhko.notetakingapp.domain.exceptions.FolderSaveException
+import com.belonozhko.notetakingapp.domain.model.Folder
 import com.belonozhko.notetakingapp.testutil.FakeFolderRemoteDataSource
 import com.belonozhko.notetakingapp.testutil.createInMemoryDatabase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class FolderRepositoryImplTest {
 
@@ -54,5 +59,41 @@ class FolderRepositoryImplTest {
         remote.failWith = RuntimeException("offline")
         repository.syncFolders()
         assertEquals(listOf("Work"), repository.getAllFolders().first().map { it.name })
+    }
+
+    @Test
+    fun `insertFolder saves folder with server id`() = runTest {
+        repository.insertFolder(Folder(id = 0, name = "Work", createdAt = 0))
+        val saved = repository.getAllFolders().first().single()
+        assertEquals(100L, saved.id)
+        assertEquals("Work", saved.name)
+    }
+
+    @Test
+    fun `insertFolder failure saves nothing and throws`() = runTest {
+        remote.failWith = RuntimeException("offline")
+        assertFailsWith<FolderSaveException> {
+            repository.insertFolder(Folder(id = 0, name = "Work", createdAt = 0))
+        }
+        assertTrue(repository.getAllFolders().first().isEmpty())
+    }
+
+    @Test
+    fun `insertFolder without server id saves nothing and throws`() = runTest {
+        remote.createResult = FolderDto(id = null, name = "Work")
+        assertFailsWith<FolderSaveException> {
+            repository.insertFolder(Folder(id = 0, name = "Work", createdAt = 0))
+        }
+        assertTrue(repository.getAllFolders().first().isEmpty())
+    }
+
+    @Test
+    fun `insertFolder rethrows cancellation as is`() = runTest {
+        remote.failWith = CancellationException("cancelled")
+        val error = assertFailsWith<CancellationException> {
+            repository.insertFolder(Folder(id = 0, name = "Work", createdAt = 0))
+        }
+        assertEquals("cancelled", error.message)
+        assertTrue(repository.getAllFolders().first().isEmpty())
     }
 }

@@ -1,5 +1,6 @@
 package com.belonozhko.notetakingapp.data.remote
 
+import com.belonozhko.notetakingapp.data.model.FolderCreateDto
 import com.belonozhko.notetakingapp.data.model.FolderDto
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
@@ -19,7 +20,7 @@ class SupabaseFolderRemoteDataSource(
         supabase.postgrest[TABLE].select().decodeList<FolderDto>()
 
     override suspend fun create(name: String): FolderDto =
-        supabase.postgrest[TABLE].insert(FolderDto(name = name)) {
+        supabase.postgrest[TABLE].insert(FolderCreateDto(name = name)) {
             select()
         }.decodeSingle<FolderDto>()
 

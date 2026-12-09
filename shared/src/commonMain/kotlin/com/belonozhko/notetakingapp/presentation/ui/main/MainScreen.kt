@@ -94,13 +94,24 @@ fun MainScreen(
             onDismissRequest = { onDialogVisibilityChange(false) },
             title = { Text(stringResource(Res.string.main_dialog_title_new_folder)) },
             text = {
-                OutlinedTextField(
-                    value = state.newFolderName,
-                    onValueChange = onFolderNameChange,
-                    label = { Text(stringResource(Res.string.main_dialog_label_folder_name)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Column {
+                    OutlinedTextField(
+                        value = state.newFolderName,
+                        onValueChange = onFolderNameChange,
+                        label = { Text(stringResource(Res.string.main_dialog_label_folder_name)) },
+                        singleLine = true,
+                        isError = state.errorMessage != null,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    state.errorMessage?.let { error ->
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(error),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
             },
             confirmButton = {
                 TextButton(onClick = {
