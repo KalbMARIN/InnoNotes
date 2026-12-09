@@ -120,7 +120,8 @@ fun AppNavigation() {
                 onAddFolderClick = viewModel::addFolder,
                 onDialogVisibilityChange = viewModel::onAddDialogVisibilityChange,
                 onFolderNameChange = viewModel::onNewFolderNameChange,
-                onSignOutClick = viewModel::signOut
+                onSignOutClick = viewModel::signOut,
+                onDeleteErrorShown = viewModel::onDeleteErrorShown
             )
         }
 

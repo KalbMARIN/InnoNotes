@@ -38,10 +38,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,6 +72,7 @@ import notetakingapp.shared.generated.resources.main_dialog_title_new_folder
 import notetakingapp.shared.generated.resources.main_folder_type_label
 import notetakingapp.shared.generated.resources.main_header_title
 import notetakingapp.shared.generated.resources.main_header_welcome_user
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -85,9 +89,18 @@ fun MainScreen(
     onAddFolderClick: () -> Unit,
     onDialogVisibilityChange: (Boolean) -> Unit,
     onFolderNameChange: (String) -> Unit,
-    onSignOutClick: () -> Unit
+    onSignOutClick: () -> Unit,
+    onDeleteErrorShown: () -> Unit
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
 
+    // Ошибка удаления не привязана к диалогу, поэтому показываем её в snackbar.
+    LaunchedEffect(state.deleteErrorMessage) {
+        val error = state.deleteErrorMessage ?: return@LaunchedEffect
+        // Сначала показываем, потом сбрасываем: сброс меняет ключ эффекта и отменил бы показ.
+        snackbarHostState.showSnackbar(getString(error))
+        onDeleteErrorShown()
+    }
 
     if (state.showAddDialog) {
         AlertDialog(
@@ -132,6 +145,7 @@ fun MainScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButtonPosition = FabPosition.Center,
         floatingActionButton = {
             val primaryShadowColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
