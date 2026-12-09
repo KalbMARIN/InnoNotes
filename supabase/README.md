@@ -6,6 +6,7 @@
   - `20261209000000_baseline.sql` — исходная схема (`folders`, `notes`, RLS). Идемпотентна: в облаке таблицы уже были.
   - `20261209000100_folder_sharing.sql` — участники папок (`folder_members`), `notes.updated_at` с триггером, новые правила доступа, функции `share_folder` и `get_folder_members`.
   - `20261209000200_private_access_helper.sql` — помощник правил `can_access_folder` переносится в непубличную схему `private`.
+  - `20261210000000_notes_update_guard.sql` — триггер `notes_set_updated_at` при `update` заметки сохраняет `user_id` (автора) и `created_at`, а перенос в другую папку запрещает ошибкой `note_move_forbidden`.
 - `tests/folder_sharing_check.sql` — проверка правил доступа и функций. Запускается целиком от роли `postgres` (SQL Editor или `psql`). Работает в транзакции и в конце делает `rollback`. Успех — строка `ALL CHECKS PASSED`, нарушение — исключение `FAIL: <имя проверки>`.
 
 Применение: `supabase db push` (Supabase CLI) или по одному файлу в SQL Editor. Изменения схемы — только новыми файлами, уже применённые не правятся.

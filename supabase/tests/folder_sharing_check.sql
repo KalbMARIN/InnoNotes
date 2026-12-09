@@ -85,6 +85,56 @@ exception when others then
   raise exception 'FAIL: member_can_write_notes: %', sqlerrm;
 end $$;
 
+-- ===== member_cannot_change_note_author =====
+do $$
+declare
+  fid bigint := current_setting('sharecheck.fid')::bigint;
+  r record;
+begin
+  update public.notes
+  set user_id = 'b0000000-0000-4000-8000-00000000000b', created_at = '2000-01-01'
+  where folder_id = fid and user_id = 'a0000000-0000-4000-8000-00000000000a';
+  select user_id, created_at into r from public.notes
+  where folder_id = fid and title like 'sharecheck owner note%';
+  if r.user_id <> 'a0000000-0000-4000-8000-00000000000a' or r.created_at = '2000-01-01' then
+    raise exception 'FAIL: member_cannot_change_note_author (user_id=%, created_at=%)', r.user_id, r.created_at;
+  end if;
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise exception 'FAIL: member_cannot_change_note_author: %', sqlerrm;
+end $$;
+
+-- ===== member_cannot_move_note =====
+-- Перенос заметки в другую папку запрещён: у остальных участников она
+-- пропала бы без удаления.
+do $$
+declare
+  fid bigint := current_setting('sharecheck.fid')::bigint;
+  own_fid bigint;
+begin
+  insert into public.folders (name) values ('sharecheck b folder') returning id into own_fid;
+  update public.notes set folder_id = own_fid
+  where folder_id = fid and title like 'sharecheck owner note%';
+  raise exception 'FAIL: member_cannot_move_note (update succeeded)';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  if sqlerrm <> 'note_move_forbidden' then
+    raise exception 'FAIL: member_cannot_move_note: got %', sqlerrm;
+  end if;
+end $$;
+
+-- ===== member_cannot_update_folder =====
+do $$
+declare
+  n int;
+begin
+  update public.folders set name = 'hacked' where id = current_setting('sharecheck.fid')::bigint;
+  get diagnostics n = row_count;
+  if n <> 0 then
+    raise exception 'FAIL: member_cannot_update_folder (updated % rows)', n;
+  end if;
+end $$;
+
 -- ===== member_cannot_delete_folder =====
 do $$
 declare
@@ -199,6 +249,19 @@ begin
 exception when others then
   if sqlerrm <> 'already_member' then
     raise exception 'FAIL: already_member: got %', sqlerrm;
+  end if;
+end $$;
+
+-- ===== owner_cannot_transfer_folder =====
+do $$
+begin
+  update public.folders set user_id = 'b0000000-0000-4000-8000-00000000000b'
+  where id = current_setting('sharecheck.fid')::bigint;
+  raise exception 'FAIL: owner_cannot_transfer_folder (update succeeded)';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  if sqlstate <> '42501' then
+    raise exception 'FAIL: owner_cannot_transfer_folder: got % %', sqlstate, sqlerrm;
   end if;
 end $$;
 
