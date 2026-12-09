@@ -61,6 +61,14 @@ fun AuthScreen(
             )
         }
 
+        state.infoMessage?.let { info ->
+            Text(
+                text = stringResource(info),
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+        }
+
         OutlinedTextField(
             value = state.email,
             onValueChange = viewModel::onEmailChange,

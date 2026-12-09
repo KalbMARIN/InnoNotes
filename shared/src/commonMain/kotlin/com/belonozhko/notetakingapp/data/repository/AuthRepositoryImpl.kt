@@ -2,6 +2,7 @@ package com.belonozhko.notetakingapp.data.repository
 
 import com.belonozhko.notetakingapp.domain.repository.AuthRepository
 import com.belonozhko.notetakingapp.domain.repository.AuthStatus
+import com.belonozhko.notetakingapp.domain.repository.SignUpOutcome
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
@@ -32,13 +33,19 @@ class AuthRepositoryImpl(
         }
     }
 
-    override suspend fun signUp(email: String, password: String): Result<Unit> {
+    override suspend fun signUp(email: String, password: String): Result<SignUpOutcome> {
         return try {
             supabase.auth.signUpWith(Email) {
                 this.email = email
                 this.password = password
             }
-            Result.success(Unit)
+            // При включённом «Confirm email» Supabase создаёт пользователя, но сессию не выдаёт.
+            val outcome = if (supabase.auth.currentSessionOrNull() != null) {
+                SignUpOutcome.SIGNED_IN
+            } else {
+                SignUpOutcome.CONFIRMATION_REQUIRED
+            }
+            Result.success(outcome)
         } catch (e: Exception) {
             Result.failure(e)
         }
