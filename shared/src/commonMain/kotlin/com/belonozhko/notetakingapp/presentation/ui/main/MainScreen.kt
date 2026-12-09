@@ -30,6 +30,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -43,6 +44,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -82,6 +84,7 @@ object FolderConfig {
     val cornerRadius = 24.dp
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     state: MainState,
@@ -90,7 +93,9 @@ fun MainScreen(
     onDialogVisibilityChange: (Boolean) -> Unit,
     onFolderNameChange: (String) -> Unit,
     onSignOutClick: () -> Unit,
-    onDeleteErrorShown: () -> Unit
+    onDeleteErrorShown: () -> Unit,
+    onRefresh: () -> Unit,
+    onRefreshErrorShown: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -100,6 +105,15 @@ fun MainScreen(
         // Сначала показываем, потом сбрасываем: сброс меняет ключ эффекта и отменил бы показ.
         snackbarHostState.showSnackbar(getString(error))
         onDeleteErrorShown()
+    }
+
+    LaunchedEffect(state.refreshError) {
+        val error = state.refreshError ?: return@LaunchedEffect
+        try {
+            snackbarHostState.showSnackbar(getString(error))
+        } finally {
+            onRefreshErrorShown()
+        }
     }
 
     if (state.showAddDialog) {
@@ -233,10 +247,16 @@ fun MainScreen(
                 userName = state.userName,
                 onSignOutClick = onSignOutClick
             )
-            FoldersGrid(
-                folders = state.folders,
-                onFolderClick = onFolderClick
-            )
+            PullToRefreshBox(
+                isRefreshing = state.isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                FoldersGrid(
+                    folders = state.folders,
+                    onFolderClick = onFolderClick
+                )
+            }
         }
     }
 }

@@ -28,9 +28,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -52,6 +57,7 @@ import notetakingapp.shared.generated.resources.folder_add_note_desc
 import notetakingapp.shared.generated.resources.folder_add_note_text
 import notetakingapp.shared.generated.resources.folder_note_date_placeholder
 import notetakingapp.shared.generated.resources.folder_screen_default_title
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 
@@ -61,10 +67,26 @@ fun FolderScreen(
     state: NoteListState,
     onBackClick: () -> Unit,
     onNoteClick: (Long) -> Unit,
-    onAddNoteClick: () -> Unit
+    onAddNoteClick: () -> Unit,
+    onRefresh: () -> Unit,
+    onRefreshErrorShown: () -> Unit
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.refreshError) {
+        val error = state.refreshError ?: return@LaunchedEffect
+        // Сначала показываем, потом сбрасываем: сброс меняет ключ эффекта и отменил бы показ.
+        // finally — чтобы ошибка не всплыла снова, если пользователь ушёл с экрана во время показа.
+        try {
+            snackbarHostState.showSnackbar(getString(error))
+        } finally {
+            onRefreshErrorShown()
+        }
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
@@ -99,28 +121,34 @@ fun FolderScreen(
             )
         }
     ) { paddingValues ->
-        LazyVerticalStaggeredGrid(
-            columns = StaggeredGridCells.Fixed(2),
+        PullToRefreshBox(
+            isRefreshing = state.isRefreshing,
+            onRefresh = onRefresh,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(horizontal = 16.dp),
-            verticalItemSpacing = 16.dp,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            item {
-                AddNoteCard(
-                    onClick = onAddNoteClick
-                )
-            }
-            items(state.notes) { note ->
-                NoteCard(
-                    note = note,
-                    onClick = { onNoteClick(note.id) }
-                )
+            LazyVerticalStaggeredGrid(
+                columns = StaggeredGridCells.Fixed(2),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+                verticalItemSpacing = 16.dp,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                item {
+                    AddNoteCard(
+                        onClick = onAddNoteClick
+                    )
+                }
+                items(state.notes) { note ->
+                    NoteCard(
+                        note = note,
+                        onClick = { onNoteClick(note.id) }
+                    )
+                }
             }
         }
-
     }
 }
 

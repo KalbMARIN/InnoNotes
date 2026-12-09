@@ -3,6 +3,8 @@ package com.belonozhko.notetakingapp.presentation.note_detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.belonozhko.notetakingapp.domain.exceptions.InvalidNoteException
+import com.belonozhko.notetakingapp.domain.exceptions.NoteSaveException
+import com.belonozhko.notetakingapp.domain.exceptions.NoteUnavailableException
 import com.belonozhko.notetakingapp.domain.model.NoteBlock
 import com.belonozhko.notetakingapp.domain.usecase.note.GetNoteByIdUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.InsertNoteUseCase
@@ -15,6 +17,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.error_empty_note_title
+import notetakingapp.shared.generated.resources.error_note_save_failed
+import notetakingapp.shared.generated.resources.error_note_unavailable
 
 
 sealed interface NoteDetailEffect {
@@ -122,6 +126,9 @@ class NoteDetailViewModel(
     }
 
     fun saveNote() {
+        // Сохранение — запрос в сеть; второе нажатие создало бы дубль заметки и второй NavigateBack.
+        if (_state.value.isSaving) return
+        _state.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             try {
                 val currentState = _state.value
@@ -134,14 +141,28 @@ class NoteDetailViewModel(
                     originalCreatedAt = currentState.originalCreatedAt
                 )
 
-                _state.update { it.copy(errorMessage = null) }
+                _state.update { it.copy(errorMessage = null, saveError = null, isSaving = false) }
 
                 _effect.emit(NoteDetailEffect.NavigateBack)
 
             } catch (e: InvalidNoteException) {
-                _state.update { it.copy(errorMessage = Res.string.error_empty_note_title) }
+                _state.update { it.copy(errorMessage = Res.string.error_empty_note_title, isSaving = false) }
+            } catch (e: NoteSaveException) {
+                // Остаёмся на экране: текст не потерян, сохранение можно повторить.
+                // Заголовок уже не пустой, поэтому старую ошибку под полем убираем.
+                _state.update {
+                    it.copy(errorMessage = null, saveError = Res.string.error_note_save_failed, isSaving = false)
+                }
+            } catch (e: NoteUnavailableException) {
+                _state.update {
+                    it.copy(errorMessage = null, saveError = Res.string.error_note_unavailable, isSaving = false)
+                }
             }
         }
+    }
+
+    fun onSaveErrorShown() {
+        _state.update { it.copy(saveError = null) }
     }
 
     fun dismissError() {

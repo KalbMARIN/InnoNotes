@@ -22,6 +22,7 @@ import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.error_empty_folder_name
 import notetakingapp.shared.generated.resources.error_folder_delete_failed
 import notetakingapp.shared.generated.resources.error_folder_save_failed
+import notetakingapp.shared.generated.resources.error_refresh_failed
 
 class MainViewModel(
     private val getFoldersUseCase: GetFoldersUseCase,
@@ -35,10 +36,27 @@ class MainViewModel(
     val state: StateFlow<MainState> = _state.asStateFlow()
 
     init {
-        viewModelScope.launch {
-            syncFoldersUseCase()
-        }
         loadFolders()
+        refresh()
+    }
+
+    /** Подтягивает папки из облака. При ошибке кэш остаётся, показывается сообщение. */
+    fun refresh() {
+        if (_state.value.isRefreshing) return
+        _state.update { it.copy(isRefreshing = true) }
+        viewModelScope.launch {
+            val result = syncFoldersUseCase()
+            _state.update {
+                it.copy(
+                    isRefreshing = false,
+                    refreshError = if (result.isFailure) Res.string.error_refresh_failed else null
+                )
+            }
+        }
+    }
+
+    fun onRefreshErrorShown() {
+        _state.update { it.copy(refreshError = null) }
     }
 
     private fun loadFolders() {

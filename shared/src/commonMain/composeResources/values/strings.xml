@@ -57,4 +57,8 @@
 
     <string name="action_sign_out">Выйти</string>
     <string name="auth_confirm_email">Мы отправили письмо для подтверждения. Подтвердите почту и войдите.</string>
+    <string name="error_note_save_failed">Не удалось сохранить заметку. Проверьте подключение к интернету.</string>
+    <string name="error_note_unavailable">Заметка больше недоступна: её удалили или у вас забрали доступ. Скопируйте текст, чтобы не потерять его.</string>
+    <string name="error_refresh_failed">Не удалось обновить. Проверьте подключение к интернету.</string>
+    <string name="image_unavailable">Изображение доступно только на устройстве автора</string>
 </resources>

@@ -19,10 +19,12 @@ import kotlinx.coroutines.test.setMain
 import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.error_folder_delete_failed
 import notetakingapp.shared.generated.resources.error_folder_save_failed
+import notetakingapp.shared.generated.resources.error_refresh_failed
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -114,5 +116,26 @@ class MainViewModelTest {
         val state = viewModel.state.value
         assertTrue(state.folders.isEmpty())
         assertNull(state.deleteErrorMessage)
+    }
+
+    @Test
+    fun `main refresh failure shows error`() {
+        folderRepository.syncResult = Result.failure(RuntimeException("offline"))
+
+        val viewModel = createViewModel()
+
+        val state = viewModel.state.value
+        assertEquals(Res.string.error_refresh_failed, state.refreshError)
+        assertFalse(state.isRefreshing)
+    }
+
+    @Test
+    fun `main refresh error is cleared after it is shown`() {
+        folderRepository.syncResult = Result.failure(RuntimeException("offline"))
+        val viewModel = createViewModel()
+
+        viewModel.onRefreshErrorShown()
+
+        assertNull(viewModel.state.value.refreshError)
     }
 }

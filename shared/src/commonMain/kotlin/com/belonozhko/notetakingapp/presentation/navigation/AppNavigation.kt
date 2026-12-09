@@ -121,7 +121,9 @@ fun AppNavigation() {
                 onDialogVisibilityChange = viewModel::onAddDialogVisibilityChange,
                 onFolderNameChange = viewModel::onNewFolderNameChange,
                 onSignOutClick = viewModel::signOut,
-                onDeleteErrorShown = viewModel::onDeleteErrorShown
+                onDeleteErrorShown = viewModel::onDeleteErrorShown,
+                onRefresh = viewModel::refresh,
+                onRefreshErrorShown = viewModel::onRefreshErrorShown
             )
         }
 
@@ -145,7 +147,9 @@ fun AppNavigation() {
                 onAddNoteClick = {
                     navController.navigate(Screen.NoteDetail.createRoute(folderId, -1L))
                 },
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
+                onRefresh = viewModel::refresh,
+                onRefreshErrorShown = viewModel::onRefreshErrorShown
             )
         }
 
@@ -182,7 +186,8 @@ fun AppNavigation() {
                 onAddImageBlock = viewModel::addImageBlock,
                 onDeleteBlock = viewModel::removeBlock,
                 onSaveClick = viewModel::saveNote,
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
+                onSaveErrorShown = viewModel::onSaveErrorShown
             )
         }
     }

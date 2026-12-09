@@ -110,6 +110,7 @@ val presentationModule = module {
             getNotesByFolderUseCase = get(),
             insertNoteUseCase = get(),
             deleteNoteUseCase = get(),
+            syncNotesUseCase = get(),
             folderId = folderId
         )
     }
