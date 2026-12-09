@@ -1,7 +1,9 @@
 package com.belonozhko.notetakingapp.data.repository
 
 import com.belonozhko.notetakingapp.data.local.AppDatabase
+import com.belonozhko.notetakingapp.data.local.entity.BlockType
 import com.belonozhko.notetakingapp.data.local.entity.FolderEntity
+import com.belonozhko.notetakingapp.data.local.entity.NoteBlockEntity
 import com.belonozhko.notetakingapp.data.local.entity.NoteEntity
 import com.belonozhko.notetakingapp.data.model.NoteDto
 import com.belonozhko.notetakingapp.domain.exceptions.NoteDeleteException
@@ -20,6 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class NoteRepositoryImplTest {
@@ -127,6 +130,43 @@ class NoteRepositoryImplTest {
         assertFailsWith<NoteDeleteException> { repository.deleteNoteById(10) }
 
         assertNotNull(repository.getNoteById(10))
+    }
+
+    @Test
+    fun `syncNotes replaces blocks of existing local note`() = runTest {
+        insertLocal(10)
+        db.noteDao().insertBlocks(
+            listOf(NoteBlockEntity(id = "old", noteId = 10, type = BlockType.TEXT, content = "stale", orderIndex = 0.0))
+        )
+        remote.notes = mutableListOf(serverNote(10, TEXT_BLOCK))
+
+        repository.syncNotes(FOLDER)
+
+        assertEquals(listOf("b1"), repository.getNoteById(10)!!.blocks.map { it.id })
+    }
+
+    @Test
+    fun `insertNote existing note updates Room with server version`() = runTest {
+        insertLocal(10, title = "Old")
+
+        repository.insertNote(note(id = 10, title = "New"))
+
+        val saved = repository.getNoteById(10)!!
+        assertEquals("New", saved.title)
+        assertEquals("hi", (saved.blocks.single() as NoteBlock.Text).text)
+        assertEquals(1, repository.getNotesByFolder(FOLDER).first().size)
+        assertEquals(listOf(10L), remote.notes.map { it.id })
+    }
+
+    @Test
+    fun `deleteNoteById removes note in cloud and Room`() = runTest {
+        insertLocal(10)
+        remote.notes = mutableListOf(serverNote(10, TEXT_BLOCK))
+
+        repository.deleteNoteById(10)
+
+        assertNull(repository.getNoteById(10))
+        assertTrue(remote.notes.isEmpty())
     }
 
     private suspend fun insertLocal(id: Long, title: String = "N") {
