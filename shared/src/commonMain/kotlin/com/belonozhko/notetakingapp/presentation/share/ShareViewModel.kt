@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.belonozhko.notetakingapp.domain.exceptions.ShareError
 import com.belonozhko.notetakingapp.domain.exceptions.ShareException
+import com.belonozhko.notetakingapp.domain.usecase.folder.SyncFoldersUseCase
 import com.belonozhko.notetakingapp.domain.usecase.sharing.GetFolderMembersUseCase
 import com.belonozhko.notetakingapp.domain.usecase.sharing.RemoveFolderMemberUseCase
 import com.belonozhko.notetakingapp.domain.usecase.sharing.ShareFolderUseCase
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import notetakingapp.shared.generated.resources.Res
+import notetakingapp.shared.generated.resources.error_refresh_failed
 import notetakingapp.shared.generated.resources.share_error_already_member
 import notetakingapp.shared.generated.resources.share_error_network
 import notetakingapp.shared.generated.resources.share_error_not_owner
@@ -25,6 +27,7 @@ class ShareViewModel(
     private val shareFolderUseCase: ShareFolderUseCase,
     private val getFolderMembersUseCase: GetFolderMembersUseCase,
     private val removeFolderMemberUseCase: RemoveFolderMemberUseCase,
+    private val syncFoldersUseCase: SyncFoldersUseCase,
     private val folderId: Long
 ) : ViewModel() {
 
@@ -45,15 +48,16 @@ class ShareViewModel(
         if (email.isBlank()) return
         runOperation {
             shareFolderUseCase(folderId, email)
-            _state.update { it.copy(email = "") }
-            loadMembers()
+            // Если пользователь успел поправить поле во время запроса, его ввод не трогаем.
+            _state.update { if (it.email == email) it.copy(email = "") else it }
+            onMembersChanged()
         }
     }
 
     fun removeMember(userId: String) {
         runOperation {
             removeFolderMemberUseCase(folderId, userId)
-            loadMembers()
+            onMembersChanged()
         }
     }
 
@@ -61,9 +65,23 @@ class ShareViewModel(
         _state.update { it.copy(error = null) }
     }
 
+    /**
+     * Доступ уже изменён на сервере. Обновляем папки, чтобы бейдж «Общая» на главном экране
+     * сразу совпал с числом участников; ошибка этой синхронизации не мешает: кэш обновится жестом.
+     */
+    private suspend fun onMembersChanged() {
+        syncFoldersUseCase()
+        loadMembers()
+    }
+
+    /** Не удалось перечитать список — это ошибка обновления, а не «не удалось поделиться». */
     private suspend fun loadMembers() {
-        val members = getFolderMembersUseCase(folderId)
-        _state.update { it.copy(members = members) }
+        try {
+            val members = getFolderMembersUseCase(folderId)
+            _state.update { it.copy(members = members) }
+        } catch (e: ShareException) {
+            _state.update { it.copy(error = Res.string.error_refresh_failed) }
+        }
     }
 
     /** Одна операция за раз: повторное нажатие «Добавить» во время запроса игнорируется. */

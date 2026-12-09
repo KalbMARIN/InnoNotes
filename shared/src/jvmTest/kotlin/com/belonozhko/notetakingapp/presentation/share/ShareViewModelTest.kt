@@ -3,16 +3,20 @@ package com.belonozhko.notetakingapp.presentation.share
 import com.belonozhko.notetakingapp.domain.exceptions.ShareError
 import com.belonozhko.notetakingapp.domain.exceptions.ShareException
 import com.belonozhko.notetakingapp.domain.model.FolderMember
+import com.belonozhko.notetakingapp.domain.usecase.folder.SyncFoldersUseCase
 import com.belonozhko.notetakingapp.domain.usecase.sharing.GetFolderMembersUseCase
 import com.belonozhko.notetakingapp.domain.usecase.sharing.RemoveFolderMemberUseCase
 import com.belonozhko.notetakingapp.domain.usecase.sharing.ShareFolderUseCase
+import com.belonozhko.notetakingapp.testutil.FakeFolderRepository
 import com.belonozhko.notetakingapp.testutil.FakeSharingRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import notetakingapp.shared.generated.resources.Res
+import notetakingapp.shared.generated.resources.error_refresh_failed
 import notetakingapp.shared.generated.resources.share_error_already_member
 import notetakingapp.shared.generated.resources.share_error_network
 import notetakingapp.shared.generated.resources.share_error_not_owner
@@ -30,6 +34,7 @@ import kotlin.test.assertNull
 class ShareViewModelTest {
 
     private val repository = FakeSharingRepository()
+    private val folderRepository = FakeFolderRepository()
 
     @BeforeTest
     fun setUp() {
@@ -45,6 +50,7 @@ class ShareViewModelTest {
         shareFolderUseCase = ShareFolderUseCase(repository),
         getFolderMembersUseCase = GetFolderMembersUseCase(repository),
         removeFolderMemberUseCase = RemoveFolderMemberUseCase(repository),
+        syncFoldersUseCase = SyncFoldersUseCase(folderRepository),
         folderId = 7
     )
 
@@ -153,7 +159,77 @@ class ShareViewModelTest {
 
         val viewModel = createViewModel()
 
-        assertEquals(Res.string.share_error_network, viewModel.state.value.error)
+        assertEquals(Res.string.error_refresh_failed, viewModel.state.value.error)
         assertFalse(viewModel.state.value.isLoading)
+    }
+
+    @Test
+    fun `share success syncs folders so owner sees shared badge`() {
+        val viewModel = createViewModel()
+        viewModel.onEmailChange("b@x.com")
+
+        viewModel.share()
+
+        assertEquals(1, folderRepository.syncCalls)
+    }
+
+    @Test
+    fun `removeMember success syncs folders`() {
+        repository.members[7] = listOf(FolderMember("u2", "b@x.com"))
+        val viewModel = createViewModel()
+
+        viewModel.removeMember("u2")
+
+        assertEquals(1, folderRepository.syncCalls)
+    }
+
+    @Test
+    fun `share failure does not sync folders`() {
+        repository.shareFailWith = ShareException(ShareError.USER_NOT_FOUND)
+        val viewModel = createViewModel()
+        viewModel.onEmailChange("b@x.com")
+
+        viewModel.share()
+
+        assertEquals(0, folderRepository.syncCalls)
+    }
+
+    @Test
+    fun `folder sync failure after share is not shown as share error`() {
+        folderRepository.syncResult = Result.failure(RuntimeException("offline"))
+        val viewModel = createViewModel()
+        viewModel.onEmailChange("b@x.com")
+
+        viewModel.share()
+
+        assertNull(viewModel.state.value.error)
+        assertEquals(listOf("b@x.com"), viewModel.state.value.members.map { it.email })
+    }
+
+    @Test
+    fun `members reload failure after share is not shown as share error`() {
+        val viewModel = createViewModel()
+        repository.getMembersFailWith = ShareException(ShareError.NETWORK)
+        viewModel.onEmailChange("b@x.com")
+
+        viewModel.share()
+
+        assertEquals(Res.string.error_refresh_failed, viewModel.state.value.error)
+        assertEquals("", viewModel.state.value.email)
+    }
+
+    @Test
+    fun `email edited during request is kept after success`() {
+        val gate = CompletableDeferred<Unit>()
+        repository.shareGate = gate
+        val viewModel = createViewModel()
+        viewModel.onEmailChange("b@x.com")
+        viewModel.share()
+
+        viewModel.onEmailChange("c@x.com")
+        gate.complete(Unit)
+
+        assertEquals("c@x.com", viewModel.state.value.email)
+        assertEquals(listOf("b@x.com"), repository.sharedEmails)
     }
 }

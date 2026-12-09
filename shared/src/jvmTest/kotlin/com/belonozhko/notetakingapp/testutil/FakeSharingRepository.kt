@@ -15,7 +15,11 @@ class FakeSharingRepository(
     var getMembersCalls = 0
         private set
 
+    /** Если задан, `share` ждёт его завершения: так моделируется долгий запрос. */
+    var shareGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+
     override suspend fun share(folderId: Long, email: String) {
+        shareGate?.await()
         shareFailWith?.let { throw it }
         sharedEmails += email
         members[folderId] = members[folderId].orEmpty() + FolderMember(userId = "id-$email", email = email)

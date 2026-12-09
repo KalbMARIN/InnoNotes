@@ -147,6 +147,7 @@ val sharingModule = module {
             shareFolderUseCase = get(),
             getFolderMembersUseCase = get(),
             removeFolderMemberUseCase = get(),
+            syncFoldersUseCase = get(),
             folderId = folderId
         )
     }
