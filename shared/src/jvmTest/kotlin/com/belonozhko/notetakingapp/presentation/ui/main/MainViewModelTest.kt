@@ -102,4 +102,16 @@ class MainViewModelTest {
 
         assertNull(viewModel.state.value.deleteErrorMessage)
     }
+
+    @Test
+    fun `deleteFolder success removes folder without error`() {
+        folderRepository.folders.value = listOf(Folder(id = 1, name = "Work", createdAt = 0))
+        val viewModel = createViewModel()
+
+        viewModel.deleteFolder(1)
+
+        val state = viewModel.state.value
+        assertTrue(state.folders.isEmpty())
+        assertNull(state.deleteErrorMessage)
+    }
 }
