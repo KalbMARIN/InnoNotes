@@ -9,6 +9,7 @@
   - `20261210000000_notes_update_guard.sql` — триггер `notes_set_updated_at` при `update` заметки сохраняет `user_id` (автора) и `created_at`, а перенос в другую папку запрещает ошибкой `note_move_forbidden`.
   - `20261210000100_fk_indexes.sql` — индексы на `notes.folder_id` и `folders.user_id`.
   - `20261210000200_notes_user_id_index.sql` — индекс на `notes.user_id` (автор заметки).
+  - `20261210000300_definer_empty_search_path.sql` — пустой `search_path` у `security definer` функций: имя без схемы внутри них не найдётся и не будет подменено.
 - `tests/folder_sharing_check.sql` — проверка правил доступа и функций. Запускается целиком от роли `postgres` (SQL Editor или `psql`). Работает в транзакции и в конце делает `rollback`. Успех — строка `ALL CHECKS PASSED`, нарушение — исключение `FAIL: <имя проверки>`.
 
 Применение: `supabase db push` (Supabase CLI) или по одному файлу в SQL Editor. Изменения схемы — только новыми файлами, уже применённые не правятся.
