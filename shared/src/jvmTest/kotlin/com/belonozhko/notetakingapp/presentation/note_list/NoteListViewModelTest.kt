@@ -1,10 +1,15 @@
 package com.belonozhko.notetakingapp.presentation.note_list
 
+import com.belonozhko.notetakingapp.domain.model.Folder
 import com.belonozhko.notetakingapp.domain.model.Note
+import com.belonozhko.notetakingapp.domain.usecase.auth.GetCurrentUserIdUseCase
+import com.belonozhko.notetakingapp.domain.usecase.folder.GetFolderUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.DeleteNoteUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.GetNotesByFolderUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.InsertNoteUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.SyncNotesUseCase
+import com.belonozhko.notetakingapp.testutil.FakeAuthRepository
+import com.belonozhko.notetakingapp.testutil.FakeFolderRepository
 import com.belonozhko.notetakingapp.testutil.FakeNoteRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +31,8 @@ import kotlin.test.assertTrue
 class NoteListViewModelTest {
 
     private val noteRepository = FakeNoteRepository()
+    private val folderRepository = FakeFolderRepository()
+    private val authRepository = FakeAuthRepository(currentUserId = "u1")
 
     @BeforeTest
     fun setUp() {
@@ -42,6 +49,8 @@ class NoteListViewModelTest {
         insertNoteUseCase = InsertNoteUseCase(noteRepository),
         deleteNoteUseCase = DeleteNoteUseCase(noteRepository),
         syncNotesUseCase = SyncNotesUseCase(noteRepository),
+        getFolderUseCase = GetFolderUseCase(folderRepository),
+        getCurrentUserIdUseCase = GetCurrentUserIdUseCase(authRepository),
         folderId = 1
     )
 
@@ -95,5 +104,29 @@ class NoteListViewModelTest {
         viewModel.onRefreshErrorShown()
 
         assertNull(viewModel.state.value.refreshError)
+    }
+
+    @Test
+    fun `only owner can share`() {
+        folderRepository.folders.value = listOf(
+            Folder(id = 1, name = "Work", createdAt = 0, ownerId = "u1", memberCount = 0)
+        )
+
+        val ownerState = createViewModel().state.value
+        assertEquals("Work", ownerState.folderName)
+        assertTrue(ownerState.canShare)
+
+        authRepository.currentUserId = "u2"
+        val memberState = createViewModel().state.value
+        assertEquals("Work", memberState.folderName)
+        assertFalse(memberState.canShare)
+    }
+
+    @Test
+    fun `missing folder cannot be shared`() {
+        val state = createViewModel().state.value
+
+        assertEquals("", state.folderName)
+        assertFalse(state.canShare)
     }
 }

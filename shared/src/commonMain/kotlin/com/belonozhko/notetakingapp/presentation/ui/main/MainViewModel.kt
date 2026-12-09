@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.belonozhko.notetakingapp.domain.exceptions.FolderDeleteException
 import com.belonozhko.notetakingapp.domain.exceptions.FolderSaveException
 import com.belonozhko.notetakingapp.domain.exceptions.InvalidFolderException
+import com.belonozhko.notetakingapp.domain.usecase.auth.GetCurrentUserIdUseCase
 import com.belonozhko.notetakingapp.domain.usecase.auth.SignOutUseCase
 import com.belonozhko.notetakingapp.domain.usecase.folder.DeleteFolderUseCase
 import com.belonozhko.notetakingapp.domain.usecase.folder.GetFoldersUseCase
@@ -29,7 +30,8 @@ class MainViewModel(
     private val insertFolderUseCase: InsertFolderUseCase,
     private val deleteFolderUseCase: DeleteFolderUseCase,
     private val signOutUseCase: SignOutUseCase,
-    private val syncFoldersUseCase: SyncFoldersUseCase
+    private val syncFoldersUseCase: SyncFoldersUseCase,
+    private val getCurrentUserIdUseCase: GetCurrentUserIdUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(MainState())
@@ -62,7 +64,8 @@ class MainViewModel(
     private fun loadFolders() {
         getFoldersUseCase()
             .onEach { domainFolders ->
-                val uiFolders = domainFolders.map { it.toUi() }
+                val currentUserId = getCurrentUserIdUseCase()
+                val uiFolders = domainFolders.map { it.toUi(currentUserId) }
                 _state.update { it.copy(folders = uiFolders) }
             }
             .launchIn(viewModelScope)
@@ -108,6 +111,9 @@ class MainViewModel(
     }
 
     fun deleteFolder(id: Long) {
+        // Участник удалить чужую папку не может: в облаке удалится 0 строк,
+        // локально папка исчезнет, а при следующей синхронизации вернётся.
+        if (_state.value.folders.none { it.id == id && it.isOwner }) return
         viewModelScope.launch {
             try {
                 deleteFolderUseCase(id)

@@ -14,6 +14,7 @@ import com.belonozhko.notetakingapp.data.repository.NoteRepositoryImpl
 import com.belonozhko.notetakingapp.domain.repository.FolderRepository
 import com.belonozhko.notetakingapp.domain.repository.NoteRepository
 import com.belonozhko.notetakingapp.domain.usecase.folder.DeleteFolderUseCase
+import com.belonozhko.notetakingapp.domain.usecase.folder.GetFolderUseCase
 import com.belonozhko.notetakingapp.domain.usecase.folder.GetFoldersUseCase
 import com.belonozhko.notetakingapp.domain.usecase.folder.InsertFolderUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.DeleteNoteUseCase
@@ -47,6 +48,7 @@ import com.belonozhko.notetakingapp.domain.repository.SharingRepository
 import com.belonozhko.notetakingapp.domain.usecase.sharing.GetFolderMembersUseCase
 import com.belonozhko.notetakingapp.domain.usecase.sharing.RemoveFolderMemberUseCase
 import com.belonozhko.notetakingapp.domain.usecase.sharing.ShareFolderUseCase
+import com.belonozhko.notetakingapp.presentation.share.ShareViewModel
 
 val dataModule = module {
 
@@ -73,6 +75,7 @@ val dataModule = module {
 
 val domainModule = module {
     factory { GetFoldersUseCase(repository = get()) }
+    factory { GetFolderUseCase(repository = get()) }
     factory { InsertFolderUseCase(repository = get()) }
     factory { DeleteFolderUseCase(repository = get()) }
 
@@ -96,11 +99,12 @@ val presentationModule = module {
 
     viewModel {
         MainViewModel(
-            get(),
-            get(),
-            get(),
-            get(),
-            get()
+            getFoldersUseCase = get(),
+            insertFolderUseCase = get(),
+            deleteFolderUseCase = get(),
+            signOutUseCase = get(),
+            syncFoldersUseCase = get(),
+            getCurrentUserIdUseCase = get()
         )
 
     }
@@ -111,6 +115,8 @@ val presentationModule = module {
             insertNoteUseCase = get(),
             deleteNoteUseCase = get(),
             syncNotesUseCase = get(),
+            getFolderUseCase = get(),
+            getCurrentUserIdUseCase = get(),
             folderId = folderId
         )
     }
@@ -135,6 +141,15 @@ val sharingModule = module {
     factory { ShareFolderUseCase(repository = get()) }
     factory { GetFolderMembersUseCase(repository = get()) }
     factory { RemoveFolderMemberUseCase(repository = get()) }
+
+    viewModel { (folderId: Long) ->
+        ShareViewModel(
+            shareFolderUseCase = get(),
+            getFolderMembersUseCase = get(),
+            removeFolderMemberUseCase = get(),
+            folderId = folderId
+        )
+    }
 }
 
 val appModules = listOf(dataModule, domainModule, presentationModule, sharingModule)

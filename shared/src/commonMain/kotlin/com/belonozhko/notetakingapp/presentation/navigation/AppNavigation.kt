@@ -26,6 +26,8 @@ import com.belonozhko.notetakingapp.presentation.note_list.NoteListViewModel
 import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailViewModel
 import com.belonozhko.notetakingapp.presentation.ui.folder.FolderScreen
 import com.belonozhko.notetakingapp.presentation.ui.main.MainScreen
+import com.belonozhko.notetakingapp.presentation.share.ShareViewModel
+import com.belonozhko.notetakingapp.presentation.ui.share.ShareScreen
 
 
 import com.belonozhko.notetakingapp.presentation.ui.note_detail.NoteDetailScreen
@@ -147,9 +149,33 @@ fun AppNavigation() {
                 onAddNoteClick = {
                     navController.navigate(Screen.NoteDetail.createRoute(folderId, -1L))
                 },
+                onShareClick = {
+                    navController.navigate(Screen.Share.createRoute(folderId))
+                },
                 onBackClick = { navController.popBackStack() },
                 onRefresh = viewModel::refresh,
                 onRefreshErrorShown = viewModel::onRefreshErrorShown
+            )
+        }
+
+        composable(
+            route = Screen.Share.route,
+            arguments = listOf(navArgument("folderId") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val folderId = backStackEntry.savedStateHandle.get<Long>("folderId") ?: 0L
+
+            val viewModel = koinViewModel<ShareViewModel>(
+                parameters = { parametersOf(folderId) }
+            )
+            val state by viewModel.state.collectAsState()
+
+            ShareScreen(
+                state = state,
+                onBackClick = { navController.popBackStack() },
+                onEmailChange = viewModel::onEmailChange,
+                onShareClick = viewModel::share,
+                onRemoveMember = viewModel::removeMember,
+                onErrorShown = viewModel::onErrorShown
             )
         }
 

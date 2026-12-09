@@ -3,6 +3,7 @@ package com.belonozhko.notetakingapp.presentation.ui.main
 import com.belonozhko.notetakingapp.domain.exceptions.FolderDeleteException
 import com.belonozhko.notetakingapp.domain.exceptions.FolderSaveException
 import com.belonozhko.notetakingapp.domain.model.Folder
+import com.belonozhko.notetakingapp.domain.usecase.auth.GetCurrentUserIdUseCase
 import com.belonozhko.notetakingapp.domain.usecase.auth.SignOutUseCase
 import com.belonozhko.notetakingapp.domain.usecase.folder.DeleteFolderUseCase
 import com.belonozhko.notetakingapp.domain.usecase.folder.GetFoldersUseCase
@@ -32,7 +33,7 @@ import kotlin.test.assertTrue
 class MainViewModelTest {
 
     private val folderRepository = FakeFolderRepository()
-    private val authRepository = FakeAuthRepository()
+    private val authRepository = FakeAuthRepository(currentUserId = "u1")
 
     @BeforeTest
     fun setUp() {
@@ -50,7 +51,11 @@ class MainViewModelTest {
         deleteFolderUseCase = DeleteFolderUseCase(folderRepository),
         signOutUseCase = SignOutUseCase(authRepository, FakeLocalCacheRepository()),
         syncFoldersUseCase = SyncFoldersUseCase(folderRepository),
+        getCurrentUserIdUseCase = GetCurrentUserIdUseCase(authRepository),
     )
+
+    private fun folder(id: Long, ownerId: String, memberCount: Int = 0) =
+        Folder(id = id, name = "Folder $id", createdAt = 0, ownerId = ownerId, memberCount = memberCount)
 
     @Test
     fun `addFolder failure shows error and keeps dialog open`() {
@@ -137,5 +142,50 @@ class MainViewModelTest {
         viewModel.onRefreshErrorShown()
 
         assertNull(viewModel.state.value.refreshError)
+    }
+
+    @Test
+    fun `shared folder shows badge for member`() {
+        authRepository.currentUserId = "u2"
+        folderRepository.folders.value = listOf(folder(1, ownerId = "u1"))
+
+        val folder = createViewModel().state.value.folders.single()
+
+        assertTrue(folder.isShared)
+        assertFalse(folder.isOwner)
+    }
+
+    @Test
+    fun `own folder with members shows badge`() {
+        folderRepository.folders.value = listOf(folder(1, ownerId = "u1", memberCount = 1))
+
+        val folder = createViewModel().state.value.folders.single()
+
+        assertTrue(folder.isShared)
+        assertTrue(folder.isOwner)
+    }
+
+    @Test
+    fun `own folder without members has no badge`() {
+        folderRepository.folders.value = listOf(folder(1, ownerId = "u1"))
+
+        val folder = createViewModel().state.value.folders.single()
+
+        assertFalse(folder.isShared)
+        assertTrue(folder.isOwner)
+    }
+
+    @Test
+    fun `member cannot delete shared folder`() {
+        authRepository.currentUserId = "u2"
+        folderRepository.folders.value = listOf(folder(1, ownerId = "u1"))
+        val viewModel = createViewModel()
+
+        assertFalse(viewModel.state.value.folders.single().isOwner)
+        viewModel.deleteFolder(1)
+
+        assertEquals(listOf(1L), folderRepository.folders.value.map { it.id })
+        assertEquals(listOf(1L), viewModel.state.value.folders.map { it.id })
+        assertNull(viewModel.state.value.deleteErrorMessage)
     }
 }

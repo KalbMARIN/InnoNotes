@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.belonozhko.notetakingapp.domain.exceptions.InvalidNoteException
 import com.belonozhko.notetakingapp.domain.model.NoteBlock
+import com.belonozhko.notetakingapp.domain.usecase.auth.GetCurrentUserIdUseCase
+import com.belonozhko.notetakingapp.domain.usecase.folder.GetFolderUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.DeleteNoteUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.GetNotesByFolderUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.InsertNoteUseCase
@@ -25,6 +27,8 @@ class NoteListViewModel(
     private val insertNoteUseCase: InsertNoteUseCase,
     private val deleteNoteUseCase: DeleteNoteUseCase,
     private val syncNotesUseCase: SyncNotesUseCase,
+    private val getFolderUseCase: GetFolderUseCase,
+    private val getCurrentUserIdUseCase: GetCurrentUserIdUseCase,
     private val folderId: Long
 ) : ViewModel() {
 
@@ -32,8 +36,21 @@ class NoteListViewModel(
     val state: StateFlow<NoteListState> = _state.asStateFlow()
 
     init {
+        loadFolder()
         loadNotes(folderId)
         refresh()
+    }
+
+    private fun loadFolder() {
+        viewModelScope.launch {
+            val folder = getFolderUseCase(folderId) ?: return@launch
+            _state.update {
+                it.copy(
+                    folderName = folder.name,
+                    canShare = folder.ownerId == getCurrentUserIdUseCase()
+                )
+            }
+        }
     }
 
     /** Подтягивает заметки папки из облака. При ошибке кэш остаётся, показывается сообщение. */

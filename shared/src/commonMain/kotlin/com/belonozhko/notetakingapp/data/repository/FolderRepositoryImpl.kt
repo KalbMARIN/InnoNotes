@@ -27,6 +27,8 @@ class FolderRepositoryImpl(
         }
     }
 
+    override suspend fun getFolder(id: Long): Folder? = folderDao.getFolderById(id)?.toDomain()
+
     // 2. Скачиваем список из облака и делаем кэш его копией:
     // папки, которых на сервере больше нет (удалены или доступ забрали), уходят вместе с заметками.
     override suspend fun syncFolders(): Result<Unit> {

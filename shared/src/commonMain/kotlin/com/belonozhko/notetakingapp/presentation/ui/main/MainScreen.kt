@@ -67,6 +67,7 @@ import notetakingapp.shared.generated.resources.action_sign_out
 import notetakingapp.shared.generated.resources.common_add
 import notetakingapp.shared.generated.resources.common_cancel
 import notetakingapp.shared.generated.resources.common_create
+import notetakingapp.shared.generated.resources.folder_shared_badge
 import notetakingapp.shared.generated.resources.ic_notes
 import notetakingapp.shared.generated.resources.ic_settings
 import notetakingapp.shared.generated.resources.main_dialog_label_folder_name
@@ -396,12 +397,21 @@ fun FolderCardPlaceholder(
                 modifier = Modifier.padding((24 * scale).dp)
             ) {
 
-                Box(
-                    modifier = Modifier
-                        .size((52 * scale).dp)
-                        .clip(CircleShape)
-                        .background(folderColor)
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size((52 * scale).dp)
+                            .clip(CircleShape)
+                            .background(folderColor)
+                    )
+                    Spacer(Modifier.weight(1f))
+                    if (folder.isShared) {
+                        SharedBadge()
+                    }
+                }
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = folder.name,
@@ -420,3 +430,18 @@ fun FolderCardPlaceholder(
     }
 }
 
+/** Бейдж «Общая» на карточке папки, которой пользуются несколько человек. */
+@Composable
+private fun SharedBadge() {
+    val primaryColor = MaterialTheme.colorScheme.primary
+    Text(
+        text = stringResource(Res.string.folder_shared_badge),
+        color = primaryColor,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(primaryColor.copy(alpha = 0.1f))
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+    )
+}
