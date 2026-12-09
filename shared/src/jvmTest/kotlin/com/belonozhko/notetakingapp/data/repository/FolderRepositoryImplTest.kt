@@ -8,6 +8,7 @@ import com.belonozhko.notetakingapp.domain.exceptions.FolderSaveException
 import com.belonozhko.notetakingapp.domain.model.Folder
 import com.belonozhko.notetakingapp.testutil.FakeFolderRemoteDataSource
 import com.belonozhko.notetakingapp.testutil.createInMemoryDatabase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
@@ -74,6 +75,25 @@ class FolderRepositoryImplTest {
         assertFailsWith<FolderSaveException> {
             repository.insertFolder(Folder(id = 0, name = "Work", createdAt = 0))
         }
+        assertTrue(repository.getAllFolders().first().isEmpty())
+    }
+
+    @Test
+    fun `insertFolder without server id saves nothing and throws`() = runTest {
+        remote.createResult = FolderDto(id = null, name = "Work")
+        assertFailsWith<FolderSaveException> {
+            repository.insertFolder(Folder(id = 0, name = "Work", createdAt = 0))
+        }
+        assertTrue(repository.getAllFolders().first().isEmpty())
+    }
+
+    @Test
+    fun `insertFolder rethrows cancellation as is`() = runTest {
+        remote.failWith = CancellationException("cancelled")
+        val error = assertFailsWith<CancellationException> {
+            repository.insertFolder(Folder(id = 0, name = "Work", createdAt = 0))
+        }
+        assertEquals("cancelled", error.message)
         assertTrue(repository.getAllFolders().first().isEmpty())
     }
 }
