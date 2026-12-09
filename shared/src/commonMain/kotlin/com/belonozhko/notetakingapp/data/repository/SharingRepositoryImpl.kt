@@ -2,6 +2,8 @@ package com.belonozhko.notetakingapp.data.repository
 
 import com.belonozhko.notetakingapp.data.model.FolderMemberDto
 import com.belonozhko.notetakingapp.data.remote.SharingRemoteDataSource
+import com.belonozhko.notetakingapp.data.remote.isNetworkFailure
+import com.belonozhko.notetakingapp.data.remote.serverErrorCode
 import com.belonozhko.notetakingapp.domain.exceptions.ShareError
 import com.belonozhko.notetakingapp.domain.exceptions.ShareException
 import com.belonozhko.notetakingapp.domain.model.FolderMember
@@ -30,12 +32,11 @@ class SharingRepositoryImpl(
             throw ShareException(e.toShareError(), e)
         }
 
-    // Supabase кладёт текст `raise exception '<код>'` в сообщение исключения,
-    // поэтому код ищется по вхождению. Всё нераспознанное считаем сетевой ошибкой.
-    private fun Exception.toShareError(): ShareError {
-        val text = message.orEmpty()
-        return ERROR_CODES.entries.firstOrNull { (code, _) -> code in text }?.value
-            ?: ShareError.NETWORK
+    // Код ошибки приходит в поле `hint` ответа и сравнивается точно.
+    // NETWORK — только когда запрос не дошёл до сервера, иначе это ответ сервера.
+    private fun Exception.toShareError(): ShareError = when {
+        isNetworkFailure -> ShareError.NETWORK
+        else -> ERROR_CODES[serverErrorCode] ?: ShareError.SERVER
     }
 
     private fun FolderMemberDto.toDomain() = FolderMember(userId = userId, email = email)
