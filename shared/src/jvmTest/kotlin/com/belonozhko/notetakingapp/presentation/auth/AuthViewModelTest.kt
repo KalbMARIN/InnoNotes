@@ -17,6 +17,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -60,5 +61,16 @@ class AuthViewModelTest {
         vm.signUp()
 
         assertTrue(vm.state.value.isSuccess)
+    }
+
+    @Test
+    fun `editing email clears confirmation message`() = runTest {
+        auth.signUpResult = Result.success(SignUpOutcome.CONFIRMATION_REQUIRED)
+        vm.onEmailChange("a@b.c"); vm.onPasswordChange("secret1")
+        vm.signUp()
+
+        vm.onEmailChange("a@b.cd")
+
+        assertNull(vm.state.value.infoMessage)
     }
 }
