@@ -16,7 +16,9 @@ class InsertFolderUseCase(
         val folderToSave = Folder(
             id = 0L,
             name = name,
-            createdAt = System.currentTimeMillis()
+            createdAt = System.currentTimeMillis(),
+            ownerId = "", // владельца подставляет сервер (user_id = auth.uid())
+            memberCount = 0
         )
 
         repository.insertFolder(folderToSave)

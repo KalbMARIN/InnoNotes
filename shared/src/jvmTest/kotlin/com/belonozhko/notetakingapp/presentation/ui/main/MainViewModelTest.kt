@@ -80,7 +80,7 @@ class MainViewModelTest {
 
     @Test
     fun `deleteFolder failure shows delete error and keeps folder`() {
-        folderRepository.folders.value = listOf(Folder(id = 1, name = "Work", createdAt = 0))
+        folderRepository.folders.value = listOf(Folder(id = 1, name = "Work", createdAt = 0, ownerId = "u1", memberCount = 0))
         folderRepository.deleteFailWith = FolderDeleteException(RuntimeException("offline"))
         val viewModel = createViewModel()
 
@@ -93,7 +93,7 @@ class MainViewModelTest {
 
     @Test
     fun `delete error is cleared after it is shown`() {
-        folderRepository.folders.value = listOf(Folder(id = 1, name = "Work", createdAt = 0))
+        folderRepository.folders.value = listOf(Folder(id = 1, name = "Work", createdAt = 0, ownerId = "u1", memberCount = 0))
         folderRepository.deleteFailWith = FolderDeleteException(RuntimeException("offline"))
         val viewModel = createViewModel()
         viewModel.deleteFolder(1)
@@ -105,7 +105,7 @@ class MainViewModelTest {
 
     @Test
     fun `deleteFolder success removes folder without error`() {
-        folderRepository.folders.value = listOf(Folder(id = 1, name = "Work", createdAt = 0))
+        folderRepository.folders.value = listOf(Folder(id = 1, name = "Work", createdAt = 0, ownerId = "u1", memberCount = 0))
         val viewModel = createViewModel()
 
         viewModel.deleteFolder(1)
