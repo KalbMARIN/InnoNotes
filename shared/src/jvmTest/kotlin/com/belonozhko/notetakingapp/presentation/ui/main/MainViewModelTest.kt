@@ -9,6 +9,7 @@ import com.belonozhko.notetakingapp.domain.usecase.folder.GetFoldersUseCase
 import com.belonozhko.notetakingapp.domain.usecase.folder.InsertFolderUseCase
 import com.belonozhko.notetakingapp.domain.usecase.folder.SyncFoldersUseCase
 import com.belonozhko.notetakingapp.testutil.FakeAuthRepository
+import com.belonozhko.notetakingapp.testutil.FakeLocalCacheRepository
 import com.belonozhko.notetakingapp.testutil.FakeFolderRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -45,7 +46,7 @@ class MainViewModelTest {
         getFoldersUseCase = GetFoldersUseCase(folderRepository),
         insertFolderUseCase = InsertFolderUseCase(folderRepository),
         deleteFolderUseCase = DeleteFolderUseCase(folderRepository),
-        signOutUseCase = SignOutUseCase(authRepository),
+        signOutUseCase = SignOutUseCase(authRepository, FakeLocalCacheRepository()),
         syncFoldersUseCase = SyncFoldersUseCase(folderRepository),
     )
 

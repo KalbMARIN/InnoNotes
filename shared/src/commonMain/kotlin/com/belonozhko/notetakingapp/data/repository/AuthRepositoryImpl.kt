@@ -7,6 +7,7 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -18,7 +19,12 @@ class AuthRepositoryImpl(
         return try {
             supabase.auth.signOut()
             Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
+            // Без сети supabase-kt бросает ошибку до очистки сессии, и пользователь
+            // остался бы внутри приложения. Выходим локально, ошибку всё равно возвращаем.
+            supabase.auth.clearSession()
             Result.failure(e)
         }
     }
@@ -32,6 +38,8 @@ class AuthRepositoryImpl(
             }
         }
     }
+
+    override fun currentUserId(): String? = supabase.auth.currentUserOrNull()?.id
 
     override suspend fun signUp(email: String, password: String): Result<SignUpOutcome> {
         return try {

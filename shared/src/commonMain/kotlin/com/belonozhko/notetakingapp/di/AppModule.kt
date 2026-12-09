@@ -2,9 +2,14 @@ package com.belonozhko.notetakingapp.di
 
 import com.belonozhko.notetakingapp.data.local.AppDatabase
 import com.belonozhko.notetakingapp.data.local.createAppDatabase
+import com.belonozhko.notetakingapp.data.local.dao.CacheDao
 import com.belonozhko.notetakingapp.data.local.dao.FolderDao
 import com.belonozhko.notetakingapp.data.local.dao.NoteDao
 import com.belonozhko.notetakingapp.data.repository.FolderRepositoryImpl
+import com.belonozhko.notetakingapp.data.repository.LocalCacheRepositoryImpl
+import com.belonozhko.notetakingapp.domain.repository.LocalCacheRepository
+import com.belonozhko.notetakingapp.domain.usecase.auth.EnsureCacheOwnerUseCase
+import com.belonozhko.notetakingapp.domain.usecase.auth.GetCurrentUserIdUseCase
 import com.belonozhko.notetakingapp.data.repository.NoteRepositoryImpl
 import com.belonozhko.notetakingapp.domain.repository.FolderRepository
 import com.belonozhko.notetakingapp.domain.repository.NoteRepository
@@ -51,6 +56,8 @@ val dataModule = module {
 
     single<FolderDao> { get<AppDatabase>().folderDao() }
     single<NoteDao> { get<AppDatabase>().noteDao() }
+    single<CacheDao> { get<AppDatabase>().cacheDao() }
+    single<LocalCacheRepository> { LocalCacheRepositoryImpl(cacheDao = get()) }
 
     single<FolderRemoteDataSource> { SupabaseFolderRemoteDataSource(supabase = get()) }
     single<FolderRepository> { FolderRepositoryImpl(folderDao = get(), remote = get()) }
@@ -69,7 +76,9 @@ val domainModule = module {
     factory { InsertFolderUseCase(repository = get()) }
     factory { DeleteFolderUseCase(repository = get()) }
 
-    factory { SignOutUseCase(repository = get()) }
+    factory { SignOutUseCase(authRepository = get(), localCache = get()) }
+    factory { EnsureCacheOwnerUseCase(authRepository = get(), localCache = get()) }
+    factory { GetCurrentUserIdUseCase(repository = get()) }
     factory { SyncFoldersUseCase(get()) }
 
     factory { GetNotesByFolderUseCase(repository = get()) }
@@ -83,7 +92,7 @@ val domainModule = module {
 
 
 val presentationModule = module {
-    viewModel { RootViewModel(getAuthStatusUseCase = get()) }
+    viewModel { RootViewModel(getAuthStatusUseCase = get(), ensureCacheOwnerUseCase = get()) }
 
     viewModel {
         MainViewModel(
