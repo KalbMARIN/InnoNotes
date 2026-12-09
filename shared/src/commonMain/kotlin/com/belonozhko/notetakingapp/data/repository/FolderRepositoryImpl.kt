@@ -4,18 +4,16 @@ import com.belonozhko.notetakingapp.data.local.dao.FolderDao
 import com.belonozhko.notetakingapp.data.local.entity.FolderEntity
 import com.belonozhko.notetakingapp.data.mapper.toDomain
 import com.belonozhko.notetakingapp.data.mapper.toEntity
-import com.belonozhko.notetakingapp.data.model.FolderDto
+import com.belonozhko.notetakingapp.data.remote.FolderRemoteDataSource
 import com.belonozhko.notetakingapp.domain.model.Folder
 import com.belonozhko.notetakingapp.domain.repository.FolderRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import io.github.jan.supabase.SupabaseClient
-import io.github.jan.supabase.postgrest.postgrest
 
 
 class FolderRepositoryImpl(
     private val folderDao: FolderDao,
-    private val supabase: SupabaseClient
+    private val remote: FolderRemoteDataSource
 ) : FolderRepository {
 
     // 1. UI читает только из локальной БД
@@ -29,7 +27,7 @@ class FolderRepositoryImpl(
     override suspend fun syncFolders() {
         try {
             // Запрашиваем данные из таблицы folders в Supabase
-            val dtos = supabase.postgrest["folders"].select().decodeList<FolderDto>()
+            val dtos = remote.fetchAll()
 
             // Преобразуем сетевые модели (DTO) в локальные сущности (Entity)
             val entities = dtos.map { dto ->
@@ -50,7 +48,7 @@ class FolderRepositoryImpl(
             }
 
             // Сохраняем обновленный список в Room
-            folderDao.insertAll(entities)
+            folderDao.upsertAll(entities)
         } catch (e: Exception) {
             println("Ошибка синхронизации: ${e.message}")
         }
@@ -59,30 +57,24 @@ class FolderRepositoryImpl(
     // 3. Создаем в облаке -> сохраняем локально
     override suspend fun insertFolder(folder: Folder) {
         try {
-            val dto = FolderDto(name = folder.name)
-
-            // Отправляем в Supabase и просим вернуть созданный объект (с ID)
-            val savedDto = supabase.postgrest["folders"].insert(dto) {
-                select()
-            }.decodeSingle<FolderDto>()
+            // Отправляем в Supabase и получаем созданный объект (с ID)
+            val savedDto = remote.create(folder.name)
 
             // Сохраняем в локальную БД уже с правильным облачным ID
             val entityToSave = folder.toEntity().copy(id = savedDto.id ?: 0L)
-            folderDao.insertFolder(entityToSave)
+            folderDao.upsertFolder(entityToSave)
 
         } catch (e: Exception) {
             // Если нет сети, можно сохранить локально с временным отрицательным ID
             // и отправить позже (продвинутый вариант)
-            folderDao.insertFolder(folder.toEntity())
+            folderDao.upsertFolder(folder.toEntity())
         }
     }
 
     override suspend fun deleteFolderById(id: Long) {
         // Удаляем из облака
         try {
-            supabase.postgrest["folders"].delete {
-                filter { eq("id", id) }
-            }
+            remote.delete(id)
         } catch (e: Exception) {
             println("Ошибка удаления из облака: ${e.message}")
         }

@@ -61,6 +61,10 @@ kotlin {
             implementation(libs.kotlin.test)
         }
 
+        jvmTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+        }
+
         jvmMain.dependencies {
             // Убираем красные предупреждения логгера
             implementation("org.slf4j:slf4j-simple:2.0.19")

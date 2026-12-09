@@ -20,6 +20,8 @@ import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailViewModel
 import com.belonozhko.notetakingapp.presentation.note_list.NoteListViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+import com.belonozhko.notetakingapp.data.remote.FolderRemoteDataSource
+import com.belonozhko.notetakingapp.data.remote.SupabaseFolderRemoteDataSource
 import com.belonozhko.notetakingapp.data.remote.provideSupabaseClient
 import com.belonozhko.notetakingapp.data.repository.AuthRepositoryImpl
 import com.belonozhko.notetakingapp.domain.repository.AuthRepository
@@ -40,7 +42,8 @@ val dataModule = module {
     single<FolderDao> { get<AppDatabase>().folderDao() }
     single<NoteDao> { get<AppDatabase>().noteDao() }
 
-    single<FolderRepository> { FolderRepositoryImpl(folderDao = get(), supabase = get()) }
+    single<FolderRemoteDataSource> { SupabaseFolderRemoteDataSource(supabase = get()) }
+    single<FolderRepository> { FolderRepositoryImpl(folderDao = get(), remote = get()) }
     single<NoteRepository> { NoteRepositoryImpl(noteDao = get()) }
 
     single<AuthRepository> { AuthRepositoryImpl(supabase = get()) }
