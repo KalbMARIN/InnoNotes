@@ -19,10 +19,15 @@ class FakeFolderRemoteDataSource(
 
     override suspend fun create(name: String): FolderDto {
         failWith?.let { throw it }
-        return createResult ?: FolderDto(id = nextId++, name = name)
+        return createResult ?: FolderDto(id = nextId++, name = name, userId = OWNER_ID)
     }
 
     override suspend fun delete(id: Long) {
         failWith?.let { throw it }
+    }
+
+    companion object {
+        /** `user_id`, который «сервер» подставляет в созданную папку. */
+        const val OWNER_ID = "owner-1"
     }
 }

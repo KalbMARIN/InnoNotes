@@ -35,6 +35,13 @@ import com.belonozhko.notetakingapp.domain.usecase.auth.SignUpUseCase
 import com.belonozhko.notetakingapp.domain.usecase.folder.SyncFoldersUseCase
 import com.belonozhko.notetakingapp.presentation.RootViewModel
 import com.belonozhko.notetakingapp.presentation.auth.AuthViewModel
+import com.belonozhko.notetakingapp.data.remote.SharingRemoteDataSource
+import com.belonozhko.notetakingapp.data.remote.SupabaseSharingRemoteDataSource
+import com.belonozhko.notetakingapp.data.repository.SharingRepositoryImpl
+import com.belonozhko.notetakingapp.domain.repository.SharingRepository
+import com.belonozhko.notetakingapp.domain.usecase.sharing.GetFolderMembersUseCase
+import com.belonozhko.notetakingapp.domain.usecase.sharing.RemoveFolderMemberUseCase
+import com.belonozhko.notetakingapp.domain.usecase.sharing.ShareFolderUseCase
 
 val dataModule = module {
 
@@ -110,4 +117,14 @@ val presentationModule = module {
     viewModel { AuthViewModel(signInUseCase = get(), signUpUseCase = get()) }
 }
 
-val appModules = listOf(dataModule, domainModule, presentationModule)
+// Совместный доступ к папкам: отдельный модуль, чтобы не пересекаться с правками папок и заметок.
+val sharingModule = module {
+    single<SharingRemoteDataSource> { SupabaseSharingRemoteDataSource(supabase = get()) }
+    single<SharingRepository> { SharingRepositoryImpl(remote = get()) }
+
+    factory { ShareFolderUseCase(repository = get()) }
+    factory { GetFolderMembersUseCase(repository = get()) }
+    factory { RemoveFolderMemberUseCase(repository = get()) }
+}
+
+val appModules = listOf(dataModule, domainModule, presentationModule, sharingModule)

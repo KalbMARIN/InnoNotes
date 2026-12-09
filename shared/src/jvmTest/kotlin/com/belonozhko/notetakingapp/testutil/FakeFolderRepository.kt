@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeFolderRepository(
     var insertFailWith: Throwable? = null,
     var deleteFailWith: Throwable? = null,
+    var syncResult: Result<Unit> = Result.success(Unit),
 ) : FolderRepository {
 
     val folders = MutableStateFlow<List<Folder>>(emptyList())
@@ -25,5 +26,5 @@ class FakeFolderRepository(
         folders.value = folders.value.filterNot { it.id == id }
     }
 
-    override suspend fun syncFolders() = Unit
+    override suspend fun syncFolders(): Result<Unit> = syncResult
 }

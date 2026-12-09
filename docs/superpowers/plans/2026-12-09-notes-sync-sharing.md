@@ -4,7 +4,7 @@
 
 **Цель:** заметки хранятся в Supabase, владелец папки может поделиться ею по email, участники читают и правят заметки в общей папке.
 
-**Архитектура:** облако — источник правды, Room — кэш. Запись идёт сначала в облако, потом в Room с серверным id. Синхронизация приводит кэш к серверному состоянию, включая удаление. Доступ проверяется в базе правилами RLS через `can_access_folder()`. Делиться можно только через `security definer`-функции. Сетевые вызовы спрятаны за интерфейсами `*RemoteDataSource`, у каждого есть фейк для тестов, как у `FolderRemoteDataSource` из блока 1.
+**Архитектура:** облако — источник правды, Room — кэш. Запись идёт сначала в облако, потом в Room с серверным id. Синхронизация приводит кэш к серверному состоянию, включая удаление. Доступ проверяется в базе правилами RLS через `private.can_access_folder()`. Делиться можно только через `security definer`-функции. Сетевые вызовы спрятаны за интерфейсами `*RemoteDataSource`, у каждого есть фейк для тестов, как у `FolderRemoteDataSource` из блока 1.
 
 **Стек:** Kotlin 2.4.0 Multiplatform (Android + JVM), Room 2.7.2 KMP, supabase-kt 3.0.0 (postgrest, auth), kotlinx.serialization, Koin 4.2.2, Compose Multiplatform 1.11.1 / Material3, Postgres 17 (Supabase).
 
@@ -56,7 +56,7 @@
 **Interfaces (Produces, имена фиксированы — на них опираются задачи 2, 4, 6):**
 - Таблица `public.folder_members(folder_id bigint, user_id uuid, created_at timestamptz default now())`, первичный ключ `(folder_id, user_id)`, внешние ключи `on delete cascade`.
 - `public.notes.updated_at timestamptz not null default now()`, триггер `notes_set_updated_at` ставит `now()` на каждый `update`.
-- `public.can_access_folder(fid bigint) returns boolean`, `security definer`, `stable`, `set search_path = public`.
+- `private.can_access_folder(fid bigint) returns boolean`, `security definer`, `stable`, `set search_path = public`. Схема `private` не открыта через REST API; `usage` и `execute` выданы только `authenticated` (их требуют правила доступа).
 - `public.share_folder(p_folder_id bigint, p_email text) returns void`. Ошибки — `raise exception '<код>'` с кодами ровно `not_owner`, `user_not_found`, `cannot_share_with_self`, `already_member`. Email сравнивается как `lower(trim(...))`. Учитываются только пользователи с `email_confirmed_at is not null`.
 - `public.get_folder_members(p_folder_id bigint) returns table(user_id uuid, email text)`. Если вызывающий не владелец — `raise exception 'not_owner'`.
 - Политики по спеку, раздел «Схема Supabase». Старые политики «Users manage own folders/notes» удаляются (`drop policy if exists`). Права `execute` на функции выдаются роли `authenticated` и отзываются у `public`/`anon`.
@@ -167,10 +167,10 @@
 
 **Interfaces:**
 - Produces:
-  - `enum class ShareError { NOT_OWNER, USER_NOT_FOUND, CANNOT_SHARE_WITH_SELF, ALREADY_MEMBER, NETWORK }`, `class ShareException(val error: ShareError, cause: Throwable? = null) : Exception(cause)`
+  - `enum class ShareError { NOT_OWNER, USER_NOT_FOUND, CANNOT_SHARE_WITH_SELF, ALREADY_MEMBER, NETWORK, SERVER }`, `class ShareException(val error: ShareError, cause: Throwable? = null) : Exception(cause)`
   - `data class FolderMember(val userId: String, val email: String)`. `@Serializable data class FolderMemberDto(@SerialName("user_id") val userId: String, val email: String)`
   - `interface SharingRemoteDataSource { suspend fun share(folderId: Long, email: String); suspend fun members(folderId: Long): List<FolderMemberDto>; suspend fun removeMember(folderId: Long, userId: String) }`. В Supabase-реализации это `postgrest.rpc("share_folder", …)`, `rpc("get_folder_members", …)` и `delete` из `folder_members`.
-  - `interface SharingRepository { suspend fun share(folderId: Long, email: String); suspend fun getMembers(folderId: Long): List<FolderMember>; suspend fun removeMember(folderId: Long, userId: String) }`. Ошибки выбрасываются как `ShareException`. Код ошибки определяется по вхождению `not_owner`, `user_not_found`, `cannot_share_with_self` или `already_member` в сообщение исключения. Всё остальное, кроме `CancellationException`, превращается в `NETWORK`. Перед отправкой email обрезается от пробелов (`trim()`).
+  - `interface SharingRepository { suspend fun share(folderId: Long, email: String); suspend fun getMembers(folderId: Long): List<FolderMember>; suspend fun removeMember(folderId: Long, userId: String) }`. Ошибки выбрасываются как `ShareException`. Код ошибки берётся из поля `hint` ответа PostgREST (в supabase-kt 3.0.0 это `RestException.description`) и сравнивается точно с `not_owner`, `user_not_found`, `cannot_share_with_self`, `already_member`. `NETWORK` — только когда запрос не дошёл до сервера (`HttpRequestException`, `HttpRequestTimeoutException`). Остальное, кроме `CancellationException`, превращается в `SERVER`. Перед отправкой email обрезается от пробелов (`trim()`).
   - Use case'ы с одним `invoke` и теми же сигнатурами, что у репозитория.
 
 - [ ] **Шаг 1: падающие тесты.**
@@ -278,7 +278,7 @@
   - `FolderUiModel` + `isShared: Boolean`, `isOwner: Boolean`. `Folder.toUi(currentUserId: String?)`: `isOwner = ownerId == currentUserId`, `isShared = !isOwner || memberCount > 0`. На карточке папки при `isShared` показывается бейдж `folder_shared_badge`. Удаление папки в `MainScreen` доступно только при `isOwner`. Для участника удаление в Supabase затронуло бы 0 строк, локально папка бы исчезла, а при следующей синхронизации вернулась.
   - `FolderRepository.getFolder(id: Long): Folder?` (из Room). `NoteListState.folderName: String`, `canShare: Boolean`. В шапке `FolderScreen` показывается имя папки вместо общего заголовка, а иконка «Поделиться» видна только при `canShare`.
   - `ShareState(email: String = "", members: List<FolderMember> = emptyList(), isLoading: Boolean = false, error: StringResource? = null)`. `ShareViewModel(folderId)`: `onEmailChange`, `share()` (при успехе очищает email и перезагружает участников), `removeMember(userId)`, `onErrorShown()`.
-  - Строки: `folder_shared_badge` = «Общая», `share_title` = «Поделиться папкой», `share_email_hint` = «Email участника», `share_add` = «Добавить», `share_remove` = «Убрать», `share_members_empty` = «Пока никого нет», `share_error_user_not_found` = «Пользователь с таким email не найден», `share_error_self` = «Нельзя поделиться папкой с самим собой», `share_error_already_member` = «Этот пользователь уже участник папки», `share_error_not_owner` = «Делиться папкой может только владелец», `share_error_network` = «Не удалось поделиться. Проверьте подключение к интернету.»
+  - Строки: `folder_shared_badge` = «Общая», `share_title` = «Поделиться папкой», `share_email_hint` = «Email участника», `share_add` = «Добавить», `share_remove` = «Убрать», `share_members_empty` = «Пока никого нет», `share_error_user_not_found` = «Пользователь с таким email не найден», `share_error_self` = «Нельзя поделиться папкой с самим собой», `share_error_already_member` = «Этот пользователь уже участник папки», `share_error_not_owner` = «Делиться папкой может только владелец», `share_error_network` = «Не удалось поделиться. Проверьте подключение к интернету.», `share_error_server` = «Не удалось поделиться. Попробуйте ещё раз позже.» (для `ShareError.SERVER`)
 
 - [ ] **Шаг 1: падающие тесты.**
 

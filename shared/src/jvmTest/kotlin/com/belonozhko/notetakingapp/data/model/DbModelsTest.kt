@@ -15,6 +15,15 @@ class DbModelsTest {
     }
 
     @Test
+    fun `FolderDto decodes owner and member count`() {
+        val dto = Json { ignoreUnknownKeys = true }.decodeFromString<FolderDto>(
+            """{"id":1,"name":"W","user_id":"u1","created_at":"2026-12-01T10:00:00+00:00","folder_members":[{"count":2}]}"""
+        )
+        assertEquals("u1", dto.userId)
+        assertEquals(2L, dto.members.single().count)
+    }
+
+    @Test
     fun `FolderCreateDto encodes only name`() {
         assertEquals(
             """{"name":"Work"}""",

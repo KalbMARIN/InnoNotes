@@ -7,7 +7,9 @@ fun FolderEntity.toDomain(): Folder {
     return Folder(
         id = id,
         name = name,
-        createdAt = createdAt
+        createdAt = createdAt,
+        ownerId = ownerId,
+        memberCount = memberCount
     )
 }
 
@@ -15,6 +17,8 @@ fun Folder.toEntity(): FolderEntity {
     return FolderEntity(
         id = id,
         name = name,
-        createdAt = createdAt
+        createdAt = createdAt,
+        ownerId = ownerId,
+        memberCount = memberCount
     )
 }
