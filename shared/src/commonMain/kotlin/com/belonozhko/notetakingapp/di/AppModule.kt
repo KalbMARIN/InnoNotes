@@ -22,6 +22,9 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import com.belonozhko.notetakingapp.data.remote.FolderRemoteDataSource
 import com.belonozhko.notetakingapp.data.remote.SupabaseFolderRemoteDataSource
+import com.belonozhko.notetakingapp.data.remote.NoteRemoteDataSource
+import com.belonozhko.notetakingapp.data.remote.SupabaseNoteRemoteDataSource
+import com.belonozhko.notetakingapp.domain.usecase.note.SyncNotesUseCase
 import com.belonozhko.notetakingapp.data.remote.provideSupabaseClient
 import com.belonozhko.notetakingapp.data.repository.AuthRepositoryImpl
 import com.belonozhko.notetakingapp.domain.repository.AuthRepository
@@ -44,7 +47,8 @@ val dataModule = module {
 
     single<FolderRemoteDataSource> { SupabaseFolderRemoteDataSource(supabase = get()) }
     single<FolderRepository> { FolderRepositoryImpl(folderDao = get(), remote = get()) }
-    single<NoteRepository> { NoteRepositoryImpl(noteDao = get()) }
+    single<NoteRemoteDataSource> { SupabaseNoteRemoteDataSource(supabase = get()) }
+    single<NoteRepository> { NoteRepositoryImpl(noteDao = get(), remote = get()) }
 
     single<AuthRepository> { AuthRepositoryImpl(supabase = get()) }
 
@@ -65,6 +69,7 @@ val domainModule = module {
     factory { GetNoteByIdUseCase(repository = get()) }
     factory { InsertNoteUseCase(repository = get()) }
     factory { DeleteNoteUseCase(repository = get()) }
+    factory { SyncNotesUseCase(repository = get()) }
 
     factory { GetAuthStatusUseCase(repository = get()) }
 }
