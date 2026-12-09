@@ -34,7 +34,7 @@ class NoteRepositoryImplTest {
     @BeforeTest
     fun setUp() = runTest {
         db = createInMemoryDatabase()
-        db.folderDao().upsertFolder(FolderEntity(id = FOLDER, name = "Work", createdAt = 0))
+        db.folderDao().upsertFolder(FolderEntity(id = FOLDER, name = "Work", createdAt = 0, ownerId = "u1", memberCount = 0))
         remote = FakeNoteRemoteDataSource()
         repository = NoteRepositoryImpl(db.noteDao(), remote)
     }
