@@ -76,8 +76,12 @@ fun FolderScreen(
     LaunchedEffect(state.refreshError) {
         val error = state.refreshError ?: return@LaunchedEffect
         // Сначала показываем, потом сбрасываем: сброс меняет ключ эффекта и отменил бы показ.
-        snackbarHostState.showSnackbar(getString(error))
-        onRefreshErrorShown()
+        // finally — чтобы ошибка не всплыла снова, если пользователь ушёл с экрана во время показа.
+        try {
+            snackbarHostState.showSnackbar(getString(error))
+        } finally {
+            onRefreshErrorShown()
+        }
     }
 
     Scaffold(

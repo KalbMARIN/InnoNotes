@@ -126,6 +126,9 @@ class NoteDetailViewModel(
     }
 
     fun saveNote() {
+        // Сохранение — запрос в сеть; второе нажатие создало бы дубль заметки и второй NavigateBack.
+        if (_state.value.isSaving) return
+        _state.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             try {
                 val currentState = _state.value
@@ -138,17 +141,22 @@ class NoteDetailViewModel(
                     originalCreatedAt = currentState.originalCreatedAt
                 )
 
-                _state.update { it.copy(errorMessage = null, saveError = null) }
+                _state.update { it.copy(errorMessage = null, saveError = null, isSaving = false) }
 
                 _effect.emit(NoteDetailEffect.NavigateBack)
 
             } catch (e: InvalidNoteException) {
-                _state.update { it.copy(errorMessage = Res.string.error_empty_note_title) }
+                _state.update { it.copy(errorMessage = Res.string.error_empty_note_title, isSaving = false) }
             } catch (e: NoteSaveException) {
                 // Остаёмся на экране: текст не потерян, сохранение можно повторить.
-                _state.update { it.copy(saveError = Res.string.error_note_save_failed) }
+                // Заголовок уже не пустой, поэтому старую ошибку под полем убираем.
+                _state.update {
+                    it.copy(errorMessage = null, saveError = Res.string.error_note_save_failed, isSaving = false)
+                }
             } catch (e: NoteUnavailableException) {
-                _state.update { it.copy(saveError = Res.string.error_note_unavailable) }
+                _state.update {
+                    it.copy(errorMessage = null, saveError = Res.string.error_note_unavailable, isSaving = false)
+                }
             }
         }
     }

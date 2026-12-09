@@ -7,6 +7,7 @@ import com.belonozhko.notetakingapp.domain.model.NoteBlock
 import com.belonozhko.notetakingapp.domain.usecase.note.GetNoteByIdUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.InsertNoteUseCase
 import com.belonozhko.notetakingapp.testutil.FakeNoteRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -21,6 +22,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -99,6 +101,50 @@ class NoteDetailViewModelTest {
         viewModel.onSaveErrorShown()
 
         assertNull(viewModel.state.value.saveError)
+    }
+
+    @Test
+    fun `cloud save error clears stale empty title error`() {
+        noteRepository.insertFailWith = NoteSaveException(RuntimeException("offline"))
+        val viewModel = createViewModel(noteId = null)
+        viewModel.saveNote() // пустой заголовок
+        viewModel.onTitleChange("New")
+
+        viewModel.saveNote()
+
+        assertNull(viewModel.state.value.errorMessage)
+        assertEquals(Res.string.error_note_save_failed, viewModel.state.value.saveError)
+    }
+
+    @Test
+    fun `second save while first is in flight is ignored`() = runTest(UnconfinedTestDispatcher()) {
+        val gate = CompletableDeferred<Unit>()
+        noteRepository.insertGate = gate
+        val viewModel = createViewModel(noteId = null)
+        viewModel.onTitleChange("New")
+        val effects = mutableListOf<NoteDetailEffect>()
+        val collector = launch { viewModel.effect.collect { effects += it } }
+
+        viewModel.saveNote()
+        assertTrue(viewModel.state.value.isSaving)
+        viewModel.saveNote()
+        gate.complete(Unit)
+
+        assertEquals(1, noteRepository.insertCalls)
+        assertEquals(listOf<NoteDetailEffect>(NoteDetailEffect.NavigateBack), effects)
+        assertFalse(viewModel.state.value.isSaving)
+        collector.cancel()
+    }
+
+    @Test
+    fun `save failure resets saving flag`() {
+        noteRepository.insertFailWith = NoteSaveException(RuntimeException("offline"))
+        val viewModel = createViewModel(noteId = null)
+        viewModel.onTitleChange("New")
+
+        viewModel.saveNote()
+
+        assertFalse(viewModel.state.value.isSaving)
     }
 
     @Test

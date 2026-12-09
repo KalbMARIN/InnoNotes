@@ -109,8 +109,11 @@ fun MainScreen(
 
     LaunchedEffect(state.refreshError) {
         val error = state.refreshError ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(getString(error))
-        onRefreshErrorShown()
+        try {
+            snackbarHostState.showSnackbar(getString(error))
+        } finally {
+            onRefreshErrorShown()
+        }
     }
 
     if (state.showAddDialog) {

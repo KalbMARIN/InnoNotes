@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -40,9 +41,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.belonozhko.notetakingapp.domain.model.NoteBlock
@@ -82,8 +82,12 @@ fun NoteDetailScreen(
     LaunchedEffect(state.saveError) {
         val error = state.saveError ?: return@LaunchedEffect
         // Сначала показываем, потом сбрасываем: сброс меняет ключ эффекта и отменил бы показ.
-        snackbarHostState.showSnackbar(getString(error))
-        onSaveErrorShown()
+        // finally — чтобы ошибка не всплыла снова, если пользователь ушёл с экрана во время показа.
+        try {
+            snackbarHostState.showSnackbar(getString(error))
+        } finally {
+            onSaveErrorShown()
+        }
     }
 
     val imagePicker = rememberImagePicker { selectedPath ->
@@ -116,11 +120,18 @@ fun NoteDetailScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onSaveClick) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = stringResource(Res.string.common_save)
-                )
+            FloatingActionButton(onClick = { if (!state.isSaving) onSaveClick() }) {
+                if (state.isSaving) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = stringResource(Res.string.common_save)
+                    )
+                }
             }
         }
     ) { paddingValues ->

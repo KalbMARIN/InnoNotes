@@ -6,6 +6,7 @@ import com.belonozhko.notetakingapp.domain.usecase.note.GetNotesByFolderUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.InsertNoteUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.SyncNotesUseCase
 import com.belonozhko.notetakingapp.testutil.FakeNoteRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -19,6 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class NoteListViewModelTest {
@@ -68,6 +70,20 @@ class NoteListViewModelTest {
 
         assertEquals(listOf(1L, 1L), noteRepository.syncedFolderIds)
         assertNull(viewModel.state.value.refreshError)
+        assertFalse(viewModel.state.value.isRefreshing)
+    }
+
+    @Test
+    fun `refresh while refreshing does not sync twice`() {
+        val gate = CompletableDeferred<Unit>()
+        noteRepository.syncGate = gate
+        val viewModel = createViewModel() // refresh из init ждёт gate
+
+        assertTrue(viewModel.state.value.isRefreshing)
+        viewModel.refresh()
+        gate.complete(Unit)
+
+        assertEquals(listOf(1L), noteRepository.syncedFolderIds)
         assertFalse(viewModel.state.value.isRefreshing)
     }
 
