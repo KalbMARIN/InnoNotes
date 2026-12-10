@@ -4,6 +4,7 @@ import com.belonozhko.notetakingapp.domain.repository.AuthStatus
 import com.belonozhko.notetakingapp.domain.usecase.auth.EnsureCacheOwnerUseCase
 import com.belonozhko.notetakingapp.domain.usecase.auth.GetAuthStatusUseCase
 import com.belonozhko.notetakingapp.domain.usecase.auth.HasSignedInBeforeUseCase
+import com.belonozhko.notetakingapp.presentation.navigation.Screen
 import com.belonozhko.notetakingapp.testutil.FakeAuthRepository
 import com.belonozhko.notetakingapp.testutil.FakeLocalCacheRepository
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +20,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import com.belonozhko.notetakingapp.presentation.navigation.Screen
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RootViewModelTest {
