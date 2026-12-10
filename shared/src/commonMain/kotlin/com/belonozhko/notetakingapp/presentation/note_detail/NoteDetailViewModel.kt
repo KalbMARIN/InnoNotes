@@ -36,6 +36,8 @@ class NoteDetailViewModel(
     val state: StateFlow<NoteDetailState> = _state.asStateFlow()
 
     private val _effect = MutableSharedFlow<NoteDetailEffect>()
+
+    private var idCounter = 0
     val effect = _effect.asSharedFlow()
 
     init {
@@ -43,6 +45,8 @@ class NoteDetailViewModel(
             _state.update { it.copy(isNewNote = false) }
             loadNote(noteId)
         } else {
+            // У новой заметки даты изменения ещё нет: в строке даты показываем момент открытия.
+            _state.update { it.copy(updatedAt = System.currentTimeMillis()) }
             addTextBlock()
         }
     }
@@ -55,7 +59,7 @@ class NoteDetailViewModel(
             if (note != null) {
                 _state.update { it.copy(
                     title = note.title,
-                    blocks = withTrailingTextBlock(note.blocks),
+                    blocks = withTextAfterImages(note.blocks),
                     originalCreatedAt = note.createdAt,
                     updatedAt = note.updatedAt,
                     isLoading = false
@@ -91,7 +95,7 @@ class NoteDetailViewModel(
                 imageUrl = imageUrl
             )
             // Текст в редакторе сплошной: после картинки сразу даём место, чтобы продолжить писать.
-            currentState.copy(blocks = withTrailingTextBlock(blocks + newBlock))
+            currentState.copy(blocks = withTextAfterImages(blocks + newBlock))
         }
     }
 
@@ -111,14 +115,29 @@ class NoteDetailViewModel(
     fun removeBlock(blockId: String) {
         _state.update { currentState ->
             currentState.copy(
-                blocks = currentState.blocks.filterNot { it.id == blockId }
+                blocks = withTextAfterImages(currentState.blocks.filterNot { it.id == blockId })
             )
         }
     }
 
-    /** Добавляет пустой текстовый блок в конец, если заметка не заканчивается текстом. */
-    private fun withTrailingTextBlock(blocks: List<NoteBlock>): List<NoteBlock> =
-        if (blocks.lastOrNull() is NoteBlock.Text) blocks else blocks + emptyTextBlock(blocks)
+    /**
+     * Кнопки «+ Текст» нет: писать можно только в текстовых блоках. Поэтому после каждой картинки,
+     * за которой не идёт текст, ставим пустой абзац — между двумя картинками и в конце заметки.
+     * `orderIndex` у вставленного абзаца — середина между соседями, порядок остальных не меняется.
+     */
+    private fun withTextAfterImages(blocks: List<NoteBlock>): List<NoteBlock> {
+        if (blocks.isEmpty()) return listOf(emptyTextBlock(blocks))
+        val result = mutableListOf<NoteBlock>()
+        blocks.forEachIndexed { index, block ->
+            result += block
+            val next = blocks.getOrNull(index + 1)
+            if (block is NoteBlock.Image && next !is NoteBlock.Text) {
+                val orderIndex = if (next == null) block.orderIndex + 1.0 else (block.orderIndex + next.orderIndex) / 2
+                result += NoteBlock.Text(id = generateUniqueId(), noteId = noteId ?: 0L, orderIndex = orderIndex, text = "")
+            }
+        }
+        return result
+    }
 
     private fun emptyTextBlock(blocks: List<NoteBlock>) = NoteBlock.Text(
         id = generateUniqueId(),
@@ -133,7 +152,8 @@ class NoteDetailViewModel(
     }
 
     private fun generateUniqueId(): String {
-        return "${System.currentTimeMillis()}_${(0..10000).random()}"
+        // Счётчик гарантирует разные id у блоков, созданных в одну миллисекунду (ключи LazyColumn).
+        return "${System.currentTimeMillis()}_${idCounter++}_${(0..10000).random()}"
     }
 
     fun saveNote() {

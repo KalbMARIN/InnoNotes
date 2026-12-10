@@ -21,6 +21,8 @@
     <string name="note_detail_title_edit">Редактирование</string>
     <string name="note_detail_label_title">Заголовок</string>
     <string name="note_detail_label_content">Текст заметки</string>
+    <string name="note_detail_image_desc">Картинка</string>
+    <string name="note_detail_saving">Сохранение…</string>
 
     <string name="onboarding_page1_title">Сохраняй и делись заметками</string>
     <string name="onboarding_page2_title">Организуй идеи в папки</string>

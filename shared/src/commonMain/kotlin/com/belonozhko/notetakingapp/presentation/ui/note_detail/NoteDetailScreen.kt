@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -35,13 +36,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -56,7 +62,6 @@ import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailState
 import com.belonozhko.notetakingapp.presentation.theme.IconInactive
 import com.belonozhko.notetakingapp.presentation.theme.TextSecondary
 import com.belonozhko.notetakingapp.presentation.ui.rememberImagePicker
-import kotlinx.datetime.Clock
 import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.button_add_image
 import notetakingapp.shared.generated.resources.common_back
@@ -67,6 +72,9 @@ import notetakingapp.shared.generated.resources.ic_lucide_image_off
 import notetakingapp.shared.generated.resources.ic_lucide_image_plus
 import notetakingapp.shared.generated.resources.ic_lucide_x
 import notetakingapp.shared.generated.resources.image_unavailable
+import notetakingapp.shared.generated.resources.note_detail_image_desc
+import notetakingapp.shared.generated.resources.note_detail_label_content
+import notetakingapp.shared.generated.resources.note_detail_saving
 import notetakingapp.shared.generated.resources.note_block_text_placeholder
 import notetakingapp.shared.generated.resources.note_detail_label_title
 import notetakingapp.shared.generated.resources.note_detail_title_edit
@@ -187,12 +195,26 @@ private fun NoteContent(
     onDeleteBlock: (blockId: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // У новой заметки даты изменения ещё нет: показываем момент открытия редактора.
-    val openedAt = remember { Clock.System.now().toEpochMilliseconds() }
     val firstTextBlockId = state.blocks.firstOrNull { it is NoteBlock.Text }?.id
     val lastBlockId = state.blocks.lastOrNull()?.id
+    val focusManager = LocalFocusManager.current
+    val listState = rememberLazyListState()
+
+    // Картинка добавляется в конец заметки, а кнопка — вверху: прокручиваем к новой картинке,
+    // иначе в длинной заметке после выбора ничего не меняется на экране.
+    val imageCount = state.blocks.count { it is NoteBlock.Image }
+    val previousImageCount = remember { mutableIntStateOf(imageCount) }
+    LaunchedEffect(imageCount) {
+        if (imageCount > previousImageCount.intValue) {
+            val lastImageIndex = state.blocks.indexOfLast { it is NoteBlock.Image }
+            // +1 — первый элемент списка занимает заголовок.
+            listState.animateScrollToItem(lastImageIndex + 1)
+        }
+        previousImageCount.intValue = imageCount
+    }
 
     LazyColumn(
+        state = listState,
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = ContentPadding, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -201,7 +223,17 @@ private fun NoteContent(
             Column {
                 PlainTextField(
                     value = state.title,
-                    onValueChange = onTitleChange,
+                    onValueChange = { newTitle ->
+                        // Заголовок однострочный по смыслу, но переносится по словам. Enter с аппаратной
+                        // клавиатуры или вставка с переносами не должны попадать в заголовок.
+                        if ('\n' in newTitle) {
+                            onTitleChange(newTitle.replace("\n", ""))
+                            focusManager.moveFocus(FocusDirection.Down)
+                        } else {
+                            onTitleChange(newTitle)
+                        }
+                    },
+                    label = stringResource(Res.string.note_detail_label_title),
                     placeholder = stringResource(Res.string.note_detail_label_title),
                     textStyle = TextStyle(
                         fontSize = 28.sp,
@@ -223,7 +255,7 @@ private fun NoteContent(
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = formatNoteDate(state.updatedAt ?: openedAt),
+                    text = state.updatedAt?.let { formatNoteDate(it) }.orEmpty(),
                     color = TextSecondary,
                     fontSize = 14.sp
                 )
@@ -235,6 +267,7 @@ private fun NoteContent(
                 is NoteBlock.Text -> PlainTextField(
                     value = block.text,
                     onValueChange = { onBlockTextChange(block.id, it) },
+                    label = stringResource(Res.string.note_detail_label_content),
                     placeholder = if (block.id == firstTextBlockId) {
                         stringResource(Res.string.note_block_text_placeholder)
                     } else {
@@ -263,6 +296,8 @@ private fun NoteContent(
 private fun PlainTextField(
     value: String,
     onValueChange: (String) -> Unit,
+    /** Имя поля для скринридера: рамки и подписи у поля нет, а плейсхолдер исчезает после ввода. */
+    label: String,
     placeholder: String?,
     textStyle: TextStyle,
     placeholderColor: Color,
@@ -278,7 +313,9 @@ private fun PlainTextField(
             capitalization = KeyboardCapitalization.Sentences,
             imeAction = imeAction
         ),
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = label },
         decorationBox = { innerTextField ->
             Box {
                 if (value.isEmpty() && placeholder != null) {
@@ -298,7 +335,7 @@ private fun ImageBlock(
     Box(modifier = Modifier.fillMaxWidth()) {
         SubcomposeAsyncImage(
             model = imageUrl,
-            contentDescription = null,
+            contentDescription = stringResource(Res.string.note_detail_image_desc),
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 400.dp)
@@ -358,10 +395,13 @@ private fun SaveButton(
                 .height(52.dp)
         ) {
             if (isSaving) {
+                val savingDesc = stringResource(Res.string.note_detail_saving)
                 CircularProgressIndicator(
+                    modifier = Modifier
+                        .size(20.dp)
+                        .semantics { contentDescription = savingDesc },
                     color = Color.White,
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(20.dp)
+                    strokeWidth = 2.dp
                 )
             } else {
                 Text(
