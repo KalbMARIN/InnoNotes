@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -57,6 +58,7 @@ import notetakingapp.shared.generated.resources.folder_add_note_desc
 import notetakingapp.shared.generated.resources.folder_add_note_text
 import notetakingapp.shared.generated.resources.folder_note_date_placeholder
 import notetakingapp.shared.generated.resources.folder_screen_default_title
+import notetakingapp.shared.generated.resources.share_title
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
@@ -68,6 +70,7 @@ fun FolderScreen(
     onBackClick: () -> Unit,
     onNoteClick: (Long) -> Unit,
     onAddNoteClick: () -> Unit,
+    onShareClick: () -> Unit,
     onRefresh: () -> Unit,
     onRefreshErrorShown: () -> Unit
 ) {
@@ -91,7 +94,10 @@ fun FolderScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = stringResource(Res.string.folder_screen_default_title),
+                        // Пока папка не загрузилась из кэша, показываем общий заголовок.
+                        text = state.folderName.ifEmpty { stringResource(Res.string.folder_screen_default_title) },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp,
                         color = MaterialTheme.colorScheme.onBackground
@@ -107,6 +113,15 @@ fun FolderScreen(
                     }
                 },
                 actions = {
+                    if (state.canShare) {
+                        IconButton(onClick = onShareClick) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = stringResource(Res.string.share_title),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
                     IconButton(onClick = { /* TODO: Действие для поиска */ }) {
                         Icon(
                             imageVector = Icons.Default.Search,

@@ -26,5 +26,13 @@ class FakeFolderRepository(
         folders.value = folders.value.filterNot { it.id == id }
     }
 
-    override suspend fun syncFolders(): Result<Unit> = syncResult
+    override suspend fun getFolder(id: Long): Folder? = folders.value.firstOrNull { it.id == id }
+
+    var syncCalls = 0
+        private set
+
+    override suspend fun syncFolders(): Result<Unit> {
+        syncCalls++
+        return syncResult
+    }
 }
