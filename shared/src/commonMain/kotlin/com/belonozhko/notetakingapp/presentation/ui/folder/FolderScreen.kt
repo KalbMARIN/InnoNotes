@@ -1,7 +1,6 @@
 package com.belonozhko.notetakingapp.presentation.ui.folder
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,7 +54,6 @@ import notetakingapp.shared.generated.resources.ic_lucide_plus
 import com.belonozhko.notetakingapp.presentation.theme.TextSecondary
 import notetakingapp.shared.generated.resources.common_back
 import notetakingapp.shared.generated.resources.common_search
-import notetakingapp.shared.generated.resources.folder_add_note_desc
 import notetakingapp.shared.generated.resources.folder_add_note_text
 import notetakingapp.shared.generated.resources.folder_note_date_placeholder
 import notetakingapp.shared.generated.resources.folder_screen_default_title
@@ -174,11 +172,12 @@ fun AddNoteCard(onClick: () -> Unit) {
     val backgroundColor = primaryColor.copy(alpha = 0.05f)
     val borderColor = primaryColor.copy(alpha = 0.3f)
 
+    // onClick у самой Card: подсветка нажатия повторяет скругление, а не выходит за углы.
     Card(
+        onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(160.dp)
-            .clickable { onClick() },
+            .height(160.dp),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = backgroundColor),
         border = BorderStroke(1.dp, borderColor),
@@ -209,7 +208,8 @@ fun AddNoteCard(onClick: () -> Unit) {
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_lucide_plus),
-                    contentDescription = stringResource(Res.string.folder_add_note_desc),
+                    // Подпись «Новая заметка» стоит рядом текстом: описание иконки озвучивалось бы дважды.
+                    contentDescription = null,
                     tint = primaryColor,
                     modifier = Modifier.size(24.dp)
                 )
@@ -236,6 +236,7 @@ fun NoteCard(
     val shadowColor = primaryColor.copy(alpha = 0.15f)
 
     Card(
+        onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
             .shadow(
@@ -243,8 +244,7 @@ fun NoteCard(
                 shape = RoundedCornerShape(16.dp),
                 spotColor = shadowColor,
                 ambientColor = shadowColor
-            )
-            .clickable { onClick() },
+            ),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)

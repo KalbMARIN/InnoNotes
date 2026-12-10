@@ -24,9 +24,10 @@
     <string name="note_detail_image_desc">Картинка</string>
     <string name="note_detail_saving">Сохранение…</string>
 
-    <string name="onboarding_page1_title">Сохраняй и делись заметками</string>
+    <string name="onboarding_page1_title">Записывай мысли и идеи</string>
     <string name="onboarding_page2_title">Организуй идеи в папки</string>
     <string name="onboarding_page3_title">Делись заметками с другими</string>
+    <string name="onboarding_page_indicator">Страница %1$d из %2$d</string>
     <string name="onboarding_page4_title">Работай с заметками даже офлайн</string>
 
     <string name="onboarding_welcome_text">Добро пожаловать\nв&#160;</string>
@@ -38,11 +39,13 @@
     <string name="main_dialog_label_folder_name">Имя папки</string>
     <string name="account_menu_desc">Аккаунт</string>
     <string name="main_header_title">Мои заметки</string>
-    <string name="main_folder_type_label">Папка</string>
+    <string name="main_empty_title">Пока нет папок</string>
+    <string name="main_empty_hint">Нажмите «+» внизу, чтобы создать первую папку для заметок</string>
+    <string name="nav_notes">Заметки</string>
+    <string name="nav_settings">Настройки</string>
 
     <string name="folder_screen_default_title">Название папки</string>
     <string name="folder_add_note_text">Новая заметка</string>
-    <string name="folder_add_note_desc">Новая заметка</string>
     <string name="folder_note_date_placeholder">22.09.2022</string>
 
     <string name="content_description_delete_block">Убрать картинку</string>
@@ -54,7 +57,10 @@
     <string name="email_hint">Email</string>
     <string name="password_hint">Пароль</string>
     <string name="btn_sign_in">Войти</string>
-    <string name="btn_sign_up">Регистрация</string>
+    <string name="btn_sign_up">Создать аккаунт с этими данными</string>
+    <string name="auth_subtitle">Войдите, чтобы заметки синхронизировались\nмежду устройствами</string>
+    <string name="auth_show_password">Показать пароль</string>
+    <string name="auth_hide_password">Скрыть пароль</string>
 
     <string name="action_sign_out">Выйти</string>
     <string name="auth_confirm_email">Мы отправили письмо для подтверждения. Подтвердите почту и войдите.</string>
