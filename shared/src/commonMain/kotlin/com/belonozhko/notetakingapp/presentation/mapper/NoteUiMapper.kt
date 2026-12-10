@@ -13,6 +13,6 @@ fun Note.toUi(): NoteUiModel {
         folderId = folderId,
         title = title,
         previewText = firstText,
-        displayDate = "Изменено: $updatedAt"
+        displayDate = formatNoteDate(updatedAt)
     )
 }
