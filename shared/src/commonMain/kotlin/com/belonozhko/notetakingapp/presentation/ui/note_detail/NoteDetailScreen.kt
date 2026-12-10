@@ -16,12 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.BrokenImage
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -41,7 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -50,6 +43,14 @@ import com.belonozhko.notetakingapp.domain.model.NoteBlock
 import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailState
 import com.belonozhko.notetakingapp.presentation.ui.rememberImagePicker
 import notetakingapp.shared.generated.resources.Res
+import org.jetbrains.compose.resources.painterResource
+import notetakingapp.shared.generated.resources.ic_lucide_chevron_left
+import notetakingapp.shared.generated.resources.ic_lucide_check
+import notetakingapp.shared.generated.resources.ic_lucide_trash
+import notetakingapp.shared.generated.resources.ic_lucide_plus
+import notetakingapp.shared.generated.resources.ic_lucide_image_off
+import com.belonozhko.notetakingapp.presentation.theme.TextSecondary
+import com.belonozhko.notetakingapp.presentation.theme.IconInactive
 import notetakingapp.shared.generated.resources.button_add_image
 import notetakingapp.shared.generated.resources.button_add_text
 import notetakingapp.shared.generated.resources.common_back
@@ -113,7 +114,7 @@ fun NoteDetailScreen(
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            painter = painterResource(Res.drawable.ic_lucide_chevron_left),
                             contentDescription = stringResource(Res.string.common_back)
                         )
                     }
@@ -129,7 +130,7 @@ fun NoteDetailScreen(
                     )
                 } else {
                     Icon(
-                        imageVector = Icons.Default.Check,
+                        painter = painterResource(Res.drawable.ic_lucide_check),
                         contentDescription = stringResource(Res.string.common_save)
                     )
                 }
@@ -213,9 +214,9 @@ fun NoteDetailScreen(
 
                             IconButton(onClick = { onDeleteBlock(block.id) }) {
                                 Icon(
-                                    imageVector = Icons.Default.Delete,
+                                    painter = painterResource(Res.drawable.ic_lucide_trash),
                                     contentDescription = stringResource(Res.string.content_description_delete_block),
-                                    tint = MaterialTheme.colorScheme.error
+                                    tint = TextSecondary
                                 )
                             }
                         }
@@ -230,7 +231,11 @@ fun NoteDetailScreen(
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
                     TextButton(onClick = onAddTextBlock) {
-                        Icon(imageVector = Icons.Default.Add, contentDescription = null)
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_lucide_plus),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(text = stringResource(Res.string.button_add_text))
                     }
@@ -240,7 +245,11 @@ fun NoteDetailScreen(
                             imagePicker.launch()
                         }
                     ) {
-                        Icon(imageVector = Icons.Default.Add, contentDescription = null)
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_lucide_plus),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(text = stringResource(Res.string.button_add_image))
                     }
@@ -252,26 +261,25 @@ fun NoteDetailScreen(
 
 @Composable
 private fun ImageUnavailablePlaceholder() {
-    // Светло-серые цвета как у карточек: surfaceVariant в теме приложения тёмный, текст на нём не читается.
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFFEDEDF2))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Icon(
-            imageVector = Icons.Default.BrokenImage,
+            painter = painterResource(Res.drawable.ic_lucide_image_off),
             contentDescription = null,
-            tint = Color(0xFF8E8EA0),
+            tint = IconInactive,
             modifier = Modifier.size(32.dp)
         )
         Text(
             text = stringResource(Res.string.image_unavailable),
             style = MaterialTheme.typography.bodyMedium,
-            color = Color(0xFF6E6E80),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
     }

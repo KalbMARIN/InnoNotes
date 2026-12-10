@@ -23,8 +23,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -57,6 +55,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,13 +69,18 @@ import notetakingapp.shared.generated.resources.common_add
 import notetakingapp.shared.generated.resources.common_cancel
 import notetakingapp.shared.generated.resources.common_create
 import notetakingapp.shared.generated.resources.folder_shared_badge
-import notetakingapp.shared.generated.resources.ic_notes
-import notetakingapp.shared.generated.resources.ic_settings
+import notetakingapp.shared.generated.resources.account_menu_desc
+import notetakingapp.shared.generated.resources.ic_lucide_log_out
+import notetakingapp.shared.generated.resources.ic_lucide_notebook_pen
+import notetakingapp.shared.generated.resources.ic_lucide_plus
+import notetakingapp.shared.generated.resources.ic_lucide_settings
+import notetakingapp.shared.generated.resources.ic_lucide_user
 import notetakingapp.shared.generated.resources.main_dialog_label_folder_name
 import notetakingapp.shared.generated.resources.main_dialog_title_new_folder
 import notetakingapp.shared.generated.resources.main_folder_type_label
 import notetakingapp.shared.generated.resources.main_header_title
-import notetakingapp.shared.generated.resources.main_header_welcome_user
+import com.belonozhko.notetakingapp.presentation.theme.IconInactive
+import com.belonozhko.notetakingapp.presentation.theme.TextSecondary
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -184,7 +190,7 @@ fun MainScreen(
 
             ) {
                 Icon(
-                    Icons.Filled.Add,
+                    painter = painterResource(Res.drawable.ic_lucide_plus),
                     contentDescription = stringResource(Res.string.common_add),
                     modifier = Modifier.size(28.dp)
                 )
@@ -218,7 +224,7 @@ fun MainScreen(
                 ) {
                     IconButton(onClick = { /* TODO */ }) {
                         Icon(
-                            painter = painterResource(Res.drawable.ic_notes),
+                            painter = painterResource(Res.drawable.ic_lucide_notebook_pen),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(24.dp)
@@ -229,9 +235,9 @@ fun MainScreen(
 
                     IconButton(onClick = { /* TODO */ }) {
                         Icon(
-                            painter = painterResource(Res.drawable.ic_settings),
+                            painter = painterResource(Res.drawable.ic_lucide_settings),
                             contentDescription = null,
-                            tint = Color(0xFFC4C4D4),
+                            tint = IconInactive,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -244,10 +250,7 @@ fun MainScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            MainHeader(
-                userName = state.userName,
-                onSignOutClick = onSignOutClick
-            )
+            MainHeader(onSignOutClick = onSignOutClick)
             PullToRefreshBox(
                 isRefreshing = state.isRefreshing,
                 onRefresh = onRefresh,
@@ -264,7 +267,6 @@ fun MainScreen(
 
 @Composable
 fun MainHeader(
-    userName: String,
     onSignOutClick: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -275,40 +277,52 @@ fun MainHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column {
-            Text(
-                text = stringResource(Res.string.main_header_welcome_user, userName),
-                color = Color(0xFF9E9EAE),
-                fontSize = 14.sp
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = stringResource(Res.string.main_header_title),
-                fontWeight = FontWeight.Bold,
-                fontSize = 24.sp,
-                color = Color(0xFF1E1E2D)
-            )
-        }
-
-
-        Box(
-            modifier = Modifier
-                .size(52.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(Color.LightGray)
-                .clickable { expanded = true }
+        Text(
+            text = stringResource(Res.string.main_header_title),
+            fontWeight = FontWeight.Bold,
+            fontSize = 24.sp,
+            color = Color(0xFF1E1E2D)
         )
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.action_sign_out)) },
-                onClick = {
-                    expanded = false
-                    onSignOutClick()
-                }
-            )
+
+        // Меню лежит в одном Box с аватаром: так оно открывается под аватаром и не сдвигает его в строке.
+        Box {
+            val primaryColor = MaterialTheme.colorScheme.primary
+            val accountMenuDesc = stringResource(Res.string.account_menu_desc)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(primaryColor.copy(alpha = 0.1f))
+                    .clickable(role = Role.Button) { expanded = true }
+                    .semantics { contentDescription = accountMenuDesc }
+            ) {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_lucide_user),
+                    contentDescription = null,
+                    tint = primaryColor,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.action_sign_out)) },
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_lucide_log_out),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    },
+                    onClick = {
+                        expanded = false
+                        onSignOutClick()
+                    }
+                )
+            }
         }
     }
 }
@@ -415,7 +429,7 @@ fun FolderCardPlaceholder(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = stringResource(Res.string.main_folder_type_label),
-                        color = Color.Gray,
+                        color = TextSecondary,
                         fontSize = 12.sp
                     )
                     if (folder.isShared) {

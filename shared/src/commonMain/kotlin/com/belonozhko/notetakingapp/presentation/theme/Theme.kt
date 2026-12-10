@@ -13,6 +13,7 @@ private val LightColors = lightColorScheme(
     surface = Surface,
     onSurface = OnSurface,
     surfaceVariant = SurfaceVariant,
+    onSurfaceVariant = TextSecondary,
     error = Error
 )
 

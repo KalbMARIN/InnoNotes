@@ -28,14 +28,14 @@
     <string name="onboarding_page3_title">Делись заметками с другими</string>
     <string name="onboarding_page4_title">Работай с заметками даже офлайн</string>
 
-    <string name="onboarding_welcome_text">"Добро пожаловать\nв "</string>
+    <string name="onboarding_welcome_text">Добро пожаловать\nв&#160;</string>
     <string name="onboarding_welcome_inno">Inno</string>
     <string name="onboarding_welcome_notes">Notes!</string>
-    <string name="onboarding_continue_google">Продолжить через Google</string>
+    <string name="onboarding_start">Начать</string>
 
     <string name="main_dialog_title_new_folder">Новая папка</string>
     <string name="main_dialog_label_folder_name">Имя папки</string>
-    <string name="main_header_welcome_user">Добро пожаловать, %1$s!</string>
+    <string name="account_menu_desc">Аккаунт</string>
     <string name="main_header_title">Мои заметки</string>
     <string name="main_folder_type_label">Папка</string>
 

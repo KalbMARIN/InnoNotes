@@ -15,8 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -51,6 +49,9 @@ import androidx.compose.ui.unit.sp
 import com.belonozhko.notetakingapp.domain.model.FolderMember
 import com.belonozhko.notetakingapp.presentation.share.ShareState
 import notetakingapp.shared.generated.resources.Res
+import org.jetbrains.compose.resources.painterResource
+import notetakingapp.shared.generated.resources.ic_lucide_chevron_left
+import com.belonozhko.notetakingapp.presentation.theme.TextSecondary
 import notetakingapp.shared.generated.resources.common_back
 import notetakingapp.shared.generated.resources.share_add
 import notetakingapp.shared.generated.resources.share_email_hint
@@ -98,7 +99,7 @@ fun ShareScreen(
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBackIosNew,
+                            painter = painterResource(Res.drawable.ic_lucide_chevron_left),
                             contentDescription = stringResource(Res.string.common_back),
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -163,7 +164,7 @@ fun ShareScreen(
                 if (!state.isLoading) {
                     Text(
                         text = stringResource(Res.string.share_members_empty),
-                        color = Color(0xFF9E9EAE),
+                        color = TextSecondary,
                         fontSize = 14.sp,
                         modifier = Modifier
                             .fillMaxWidth()

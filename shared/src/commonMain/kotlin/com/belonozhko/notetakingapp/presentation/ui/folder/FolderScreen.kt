@@ -16,11 +16,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBackIosNew
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -52,6 +47,12 @@ import androidx.compose.ui.unit.sp
 import com.belonozhko.notetakingapp.presentation.model.NoteUiModel
 import com.belonozhko.notetakingapp.presentation.note_list.NoteListState
 import notetakingapp.shared.generated.resources.Res
+import org.jetbrains.compose.resources.painterResource
+import notetakingapp.shared.generated.resources.ic_lucide_chevron_left
+import notetakingapp.shared.generated.resources.ic_lucide_share_2
+import notetakingapp.shared.generated.resources.ic_lucide_search
+import notetakingapp.shared.generated.resources.ic_lucide_plus
+import com.belonozhko.notetakingapp.presentation.theme.TextSecondary
 import notetakingapp.shared.generated.resources.common_back
 import notetakingapp.shared.generated.resources.common_search
 import notetakingapp.shared.generated.resources.folder_add_note_desc
@@ -106,7 +107,7 @@ fun FolderScreen(
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBackIosNew,
+                            painter = painterResource(Res.drawable.ic_lucide_chevron_left),
                             contentDescription = stringResource(Res.string.common_back),
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -116,7 +117,7 @@ fun FolderScreen(
                     if (state.canShare) {
                         IconButton(onClick = onShareClick) {
                             Icon(
-                                imageVector = Icons.Default.Share,
+                                painter = painterResource(Res.drawable.ic_lucide_share_2),
                                 contentDescription = stringResource(Res.string.share_title),
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -124,7 +125,7 @@ fun FolderScreen(
                     }
                     IconButton(onClick = { /* TODO: Действие для поиска */ }) {
                         Icon(
-                            imageVector = Icons.Default.Search,
+                            painter = painterResource(Res.drawable.ic_lucide_search),
                             contentDescription = stringResource(Res.string.common_search),
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -207,7 +208,7 @@ fun AddNoteCard(onClick: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.Add,
+                    painter = painterResource(Res.drawable.ic_lucide_plus),
                     contentDescription = stringResource(Res.string.folder_add_note_desc),
                     tint = primaryColor,
                     modifier = Modifier.size(24.dp)
@@ -263,7 +264,7 @@ fun NoteCard(
             Text(
                 text = note.previewText,
                 fontSize = 14.sp,
-                color = Color.Gray,
+                color = TextSecondary,
                 lineHeight = 20.sp,
                 maxLines = 8,
                 overflow = TextOverflow.Ellipsis
@@ -291,7 +292,7 @@ fun NoteCard(
                 Text(
                     text = note.displayDate,
                     fontSize = 12.sp,
-                    color = Color(0xFFA0A0B0)
+                    color = TextSecondary
                 )
 
 //                if (note.isLocked) {

@@ -13,5 +13,4 @@ data class MainState(
     val refreshError: StringResource? = null,
     val showAddDialog: Boolean = false,
     val newFolderName: String = "",
-    val userName: String = "Георгий" // TODO: Потом заменить на данные из авторизации
 )
