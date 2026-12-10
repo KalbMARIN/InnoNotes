@@ -318,12 +318,13 @@ private fun ImageBlock(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f))
+                    // Тёмная полупрозрачная подложка: белый крестик виден и на светлом фото, и на заглушке.
+                    .background(Color.Black.copy(alpha = 0.45f))
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_lucide_x),
                     contentDescription = stringResource(Res.string.content_description_delete_block),
-                    tint = MaterialTheme.colorScheme.onSurface,
+                    tint = Color.White,
                     modifier = Modifier.size(18.dp)
                 )
             }

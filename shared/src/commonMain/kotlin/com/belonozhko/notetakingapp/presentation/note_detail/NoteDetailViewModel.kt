@@ -78,7 +78,12 @@ class NoteDetailViewModel(
 
     fun addImageBlock(imageUrl: String) {
         _state.update { currentState ->
-            val newIndex = getNextOrderIndex(currentState.blocks)
+            // Пустой абзац в конце — это просто место для ввода: картинка встаёт вместо него.
+            val blocks = currentState.blocks.let { current ->
+                val last = current.lastOrNull()
+                if (last is NoteBlock.Text && last.text.isBlank()) current.dropLast(1) else current
+            }
+            val newIndex = getNextOrderIndex(blocks)
             val newBlock = NoteBlock.Image(
                 id = generateUniqueId(),
                 noteId = noteId ?: 0L,
@@ -86,7 +91,7 @@ class NoteDetailViewModel(
                 imageUrl = imageUrl
             )
             // Текст в редакторе сплошной: после картинки сразу даём место, чтобы продолжить писать.
-            currentState.copy(blocks = withTrailingTextBlock(currentState.blocks + newBlock))
+            currentState.copy(blocks = withTrailingTextBlock(blocks + newBlock))
         }
     }
 

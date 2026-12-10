@@ -164,13 +164,28 @@ class NoteDetailViewModelTest {
     @Test
     fun `adding an image adds an empty text block after it to keep writing`() {
         val viewModel = createViewModel(noteId = null)
+        val firstText = viewModel.state.value.blocks.single()
+        viewModel.updateTextBlock(firstText.id, "Intro")
 
         viewModel.addImageBlock("file:///pic.jpg")
 
         val blocks = viewModel.state.value.blocks
         assertEquals(3, blocks.size)
+        assertEquals("Intro", (blocks[0] as NoteBlock.Text).text)
         assertTrue(blocks[1] is NoteBlock.Image)
         assertEquals("", (blocks[2] as NoteBlock.Text).text)
+    }
+
+    @Test
+    fun `image added after an empty paragraph takes its place`() {
+        val viewModel = createViewModel(noteId = null)
+
+        viewModel.addImageBlock("file:///pic.jpg")
+
+        val blocks = viewModel.state.value.blocks
+        assertEquals(2, blocks.size)
+        assertTrue(blocks[0] is NoteBlock.Image)
+        assertEquals("", (blocks[1] as NoteBlock.Text).text)
     }
 
     @Test
