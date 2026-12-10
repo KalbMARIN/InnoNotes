@@ -15,16 +15,19 @@ interface CacheDao {
     @Upsert
     suspend fun upsert(meta: CacheMetaEntity)
 
-    /** Стирает весь кэш: заметки и их блоки уходят из `folders` каскадом. */
+    /**
+     * Стирает весь кэш: заметки и их блоки уходят из `folders` каскадом.
+     * Запись [keepKey] в `cache_meta` остаётся.
+     */
     @Transaction
-    suspend fun clearAll() {
+    suspend fun clearAll(keepKey: String) {
         deleteAllFolders()
-        deleteAllMeta()
+        deleteMetaExcept(keepKey)
     }
 
     @Query("DELETE FROM folders")
     suspend fun deleteAllFolders()
 
-    @Query("DELETE FROM cache_meta")
-    suspend fun deleteAllMeta()
+    @Query("DELETE FROM cache_meta WHERE `key` != :keepKey")
+    suspend fun deleteMetaExcept(keepKey: String)
 }

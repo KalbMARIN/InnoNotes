@@ -14,7 +14,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.belonozhko.notetakingapp.domain.repository.AuthStatus
 import com.belonozhko.notetakingapp.presentation.RootViewModel
 import com.belonozhko.notetakingapp.presentation.auth.AuthScreen
 import com.belonozhko.notetakingapp.presentation.auth.AuthViewModel
@@ -40,50 +39,23 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun AppNavigation() {
     val rootViewModel = koinViewModel<RootViewModel>()
-    val authStatus by rootViewModel.authStatus.collectAsState()
+    // Стартовый экран выбирает RootViewModel: главный, вход или онбординг.
+    // При выходе из аккаунта он меняется, и NavHost пересоздаёт граф уже с экраном входа,
+    // поэтому переходы «вслепую» из эффектов здесь не нужны.
+    val startScreen by rootViewModel.startRoute.collectAsState()
     val navController = rememberNavController()
 
-// Пока SDK читает токен из защищенного хранилища, показываем индикатор загрузки
-    if (authStatus == AuthStatus.LOADING) {
+    // Пока SDK читает токен из защищённого хранилища, показываем индикатор загрузки
+    val route = startScreen ?: run {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
-        return // Ждем, пока статус не изменится
+        return
     }
-
-
-
-
-    // Динамически выбираем стартовый экран
-    val startScreen = if (authStatus == AuthStatus.AUTHENTICATED) {
-        Screen.Main.route
-    } else {
-        Screen.Onboarding.route
-    }
-
-    // 4. Умный эффект слежения за статусом
-    LaunchedEffect(authStatus) {
-        // Узнаем, на каком экране мы находимся прямо сейчас
-        val currentRoute = navController.currentBackStackEntry?.destination?.route
-
-        // Считаем, что мы "внутри" приложения, если мы НЕ на онбординге и НЕ на авторизации
-        val isInsideApp = currentRoute != null &&
-                currentRoute != Screen.Onboarding.route &&
-                currentRoute != Screen.Auth.route
-
-        // Принудительно выкидываем на логин только при реальном логауте
-        if (authStatus == AuthStatus.UNAUTHENTICATED && isInsideApp) {
-            navController.navigate(Screen.Auth.route) {
-                popUpTo(0) { inclusive = true }
-            }
-        }
-    }
-
-
 
     NavHost(
         navController = navController,
-        startDestination = startScreen
+        startDestination = route
     ) {
         composable(route = Screen.Onboarding.route) {
             OnboardingScreen(

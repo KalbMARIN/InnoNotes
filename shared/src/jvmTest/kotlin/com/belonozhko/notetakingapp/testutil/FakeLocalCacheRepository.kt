@@ -23,4 +23,13 @@ class FakeLocalCacheRepository(
     override suspend fun setOwnerId(userId: String) {
         owner = userId
     }
+
+    /** Отметка «на устройстве уже входили»; как и в настоящем кэше, clearAll её не стирает. */
+    var signedInBefore = false
+
+    override suspend fun hasSignedInBefore(): Boolean = signedInBefore
+
+    override suspend fun markSignedIn() {
+        signedInBefore = true
+    }
 }

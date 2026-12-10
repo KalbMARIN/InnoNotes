@@ -12,6 +12,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -49,6 +50,24 @@ class LocalCacheRepositoryImplTest {
         db.folderDao().upsertFolder(FolderEntity(id = 1, name = "Work", createdAt = 0, ownerId = "u1", memberCount = 0))
         db.noteDao().insertNote(NoteEntity(id = 10, folderId = 1, title = "N", createdAt = 0, updatedAt = 0))
         assertTrue(db.noteDao().getNoteWithBlocksById(10)!!.blocks.isEmpty())
+    }
+
+    @Test
+    fun `nobody has signed in on a fresh device`() = runTest {
+        assertFalse(repository.hasSignedInBefore())
+    }
+
+    @Test
+    fun `clearAll keeps the signed-in marker`() = runTest {
+        // После выхода из аккаунта нужно показать экран входа, а не онбординг,
+        // поэтому отметка «здесь уже входили» переживает очистку кэша.
+        repository.markSignedIn()
+        repository.setOwnerId("u1")
+
+        repository.clearAll()
+
+        assertTrue(repository.hasSignedInBefore())
+        assertNull(repository.ownerId())
     }
 
     @Test
