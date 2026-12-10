@@ -17,5 +17,7 @@ class EnsureCacheOwnerUseCase(
             localCache.clearAll()
             localCache.setOwnerId(current)
         }
+        // После выхода из аккаунта такое устройство открывается на экране входа, а не на онбординге.
+        localCache.markSignedIn()
     }
 }

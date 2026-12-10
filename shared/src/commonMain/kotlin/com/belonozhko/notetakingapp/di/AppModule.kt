@@ -9,6 +9,7 @@ import com.belonozhko.notetakingapp.data.repository.FolderRepositoryImpl
 import com.belonozhko.notetakingapp.data.repository.LocalCacheRepositoryImpl
 import com.belonozhko.notetakingapp.domain.repository.LocalCacheRepository
 import com.belonozhko.notetakingapp.domain.usecase.auth.EnsureCacheOwnerUseCase
+import com.belonozhko.notetakingapp.domain.usecase.auth.HasSignedInBeforeUseCase
 import com.belonozhko.notetakingapp.domain.usecase.auth.GetCurrentUserIdUseCase
 import com.belonozhko.notetakingapp.data.repository.NoteRepositoryImpl
 import com.belonozhko.notetakingapp.domain.repository.FolderRepository
@@ -81,6 +82,7 @@ val domainModule = module {
 
     factory { SignOutUseCase(authRepository = get(), localCache = get()) }
     factory { EnsureCacheOwnerUseCase(authRepository = get(), localCache = get()) }
+    factory { HasSignedInBeforeUseCase(localCache = get()) }
     factory { GetCurrentUserIdUseCase(repository = get()) }
     factory { SyncFoldersUseCase(get()) }
 
@@ -95,7 +97,13 @@ val domainModule = module {
 
 
 val presentationModule = module {
-    viewModel { RootViewModel(getAuthStatusUseCase = get(), ensureCacheOwnerUseCase = get()) }
+    viewModel {
+        RootViewModel(
+            getAuthStatusUseCase = get(),
+            ensureCacheOwnerUseCase = get(),
+            hasSignedInBeforeUseCase = get()
+        )
+    }
 
     viewModel {
         MainViewModel(

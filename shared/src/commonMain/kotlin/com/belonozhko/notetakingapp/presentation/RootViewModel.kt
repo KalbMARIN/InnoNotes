@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.belonozhko.notetakingapp.domain.repository.AuthStatus
 import com.belonozhko.notetakingapp.domain.usecase.auth.EnsureCacheOwnerUseCase
 import com.belonozhko.notetakingapp.domain.usecase.auth.GetAuthStatusUseCase
+import com.belonozhko.notetakingapp.domain.usecase.auth.HasSignedInBeforeUseCase
+import com.belonozhko.notetakingapp.presentation.navigation.Screen
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -14,7 +16,8 @@ import kotlinx.coroutines.flow.stateIn
 
 class RootViewModel(
     getAuthStatusUseCase: GetAuthStatusUseCase,
-    ensureCacheOwnerUseCase: EnsureCacheOwnerUseCase
+    ensureCacheOwnerUseCase: EnsureCacheOwnerUseCase,
+    private val hasSignedInBeforeUseCase: HasSignedInBeforeUseCase
 ) : ViewModel() {
 
     // AUTHENTICATED выдаётся только после проверки владельца кэша,
@@ -35,5 +38,25 @@ class RootViewModel(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = AuthStatus.LOADING
+        )
+
+    /**
+     * Стартовый экран навигации, или `null`, пока сессия читается из хранилища.
+     * Выход из аккаунта меняет стартовый экран, и навигация пересоздаётся уже с ним,
+     * поэтому отдельный переход «выкинуть на вход» не нужен.
+     */
+    val startRoute: StateFlow<String?> = authStatus
+        .map { status ->
+            when (status) {
+                AuthStatus.LOADING -> null
+                AuthStatus.AUTHENTICATED -> Screen.Main.route
+                AuthStatus.UNAUTHENTICATED ->
+                    if (hasSignedInBeforeUseCase()) Screen.Auth.route else Screen.Onboarding.route
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = null
         )
 }

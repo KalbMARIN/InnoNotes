@@ -3,6 +3,8 @@ package com.belonozhko.notetakingapp.presentation
 import com.belonozhko.notetakingapp.domain.repository.AuthStatus
 import com.belonozhko.notetakingapp.domain.usecase.auth.EnsureCacheOwnerUseCase
 import com.belonozhko.notetakingapp.domain.usecase.auth.GetAuthStatusUseCase
+import com.belonozhko.notetakingapp.domain.usecase.auth.HasSignedInBeforeUseCase
+import com.belonozhko.notetakingapp.presentation.navigation.Screen
 import com.belonozhko.notetakingapp.testutil.FakeAuthRepository
 import com.belonozhko.notetakingapp.testutil.FakeLocalCacheRepository
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +18,8 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RootViewModelTest {
@@ -36,6 +40,7 @@ class RootViewModelTest {
     private fun createViewModel() = RootViewModel(
         getAuthStatusUseCase = GetAuthStatusUseCase(authRepository),
         ensureCacheOwnerUseCase = EnsureCacheOwnerUseCase(authRepository, localCache),
+        hasSignedInBeforeUseCase = HasSignedInBeforeUseCase(localCache),
     )
 
     @Test
@@ -73,6 +78,58 @@ class RootViewModelTest {
         authRepository.authStatus.value = AuthStatus.LOADING
 
         assertEquals(AuthStatus.AUTHENTICATED, viewModel.authStatus.value)
+    }
+
+    @Test
+    fun `start route is unknown while session is loading`() = runTest(UnconfinedTestDispatcher()) {
+        authRepository.authStatus.value = AuthStatus.LOADING
+        val viewModel = createViewModel()
+        viewModel.startRoute.launchIn(backgroundScope)
+
+        assertNull(viewModel.startRoute.value)
+    }
+
+    @Test
+    fun `first launch without session starts at onboarding`() = runTest(UnconfinedTestDispatcher()) {
+        authRepository.authStatus.value = AuthStatus.UNAUTHENTICATED
+        val viewModel = createViewModel()
+        viewModel.startRoute.launchIn(backgroundScope)
+
+        assertEquals(Screen.Onboarding.route, viewModel.startRoute.value)
+    }
+
+    @Test
+    fun `signed in user starts at main and device is remembered`() = runTest(UnconfinedTestDispatcher()) {
+        authRepository.currentUserId = "u1"
+        authRepository.authStatus.value = AuthStatus.AUTHENTICATED
+        val viewModel = createViewModel()
+        viewModel.startRoute.launchIn(backgroundScope)
+
+        assertEquals(Screen.Main.route, viewModel.startRoute.value)
+        assertTrue(localCache.signedInBefore)
+    }
+
+    @Test
+    fun `sign out after sign in starts at auth`() = runTest(UnconfinedTestDispatcher()) {
+        authRepository.currentUserId = "u1"
+        authRepository.authStatus.value = AuthStatus.AUTHENTICATED
+        val viewModel = createViewModel()
+        viewModel.startRoute.launchIn(backgroundScope)
+
+        authRepository.authStatus.value = AuthStatus.UNAUTHENTICATED
+
+        assertEquals(Screen.Auth.route, viewModel.startRoute.value)
+    }
+
+    @Test
+    fun `expired session on a known device starts at auth`() = runTest(UnconfinedTestDispatcher()) {
+        // Холодный запуск: сохранённую сессию не удалось обновить, но здесь уже входили.
+        localCache.signedInBefore = true
+        authRepository.authStatus.value = AuthStatus.UNAUTHENTICATED
+        val viewModel = createViewModel()
+        viewModel.startRoute.launchIn(backgroundScope)
+
+        assertEquals(Screen.Auth.route, viewModel.startRoute.value)
     }
 
     @Test

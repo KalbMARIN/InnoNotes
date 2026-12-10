@@ -51,6 +51,18 @@ class EnsureCacheOwnerUseCaseTest {
     }
 
     @Test
+    fun `user switch wipes data but remembers that someone signed in`() = runTest {
+        insertFolder()
+        localCache.setOwnerId("u1")
+        authRepository.currentUserId = "u2"
+
+        ensureCacheOwner()
+
+        assertTrue(folders().isEmpty())
+        assertTrue(localCache.hasSignedInBefore())
+    }
+
+    @Test
     fun `same user keeps cache`() = runTest {
         insertFolder()
         localCache.setOwnerId("u1")
