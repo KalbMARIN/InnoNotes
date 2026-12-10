@@ -160,4 +160,126 @@ class NoteDetailViewModelTest {
         assertNull(viewModel.state.value.saveError)
         collector.cancel()
     }
+
+    @Test
+    fun `adding an image adds an empty text block after it to keep writing`() {
+        val viewModel = createViewModel(noteId = null)
+        val firstText = viewModel.state.value.blocks.single()
+        viewModel.updateTextBlock(firstText.id, "Intro")
+
+        viewModel.addImageBlock("file:///pic.jpg")
+
+        val blocks = viewModel.state.value.blocks
+        assertEquals(3, blocks.size)
+        assertEquals("Intro", (blocks[0] as NoteBlock.Text).text)
+        assertTrue(blocks[1] is NoteBlock.Image)
+        assertEquals("", (blocks[2] as NoteBlock.Text).text)
+    }
+
+    @Test
+    fun `image added after an empty paragraph takes its place`() {
+        val viewModel = createViewModel(noteId = null)
+
+        viewModel.addImageBlock("file:///pic.jpg")
+
+        val blocks = viewModel.state.value.blocks
+        assertEquals(2, blocks.size)
+        assertTrue(blocks[0] is NoteBlock.Image)
+        assertEquals("", (blocks[1] as NoteBlock.Text).text)
+    }
+
+    @Test
+    fun `loaded note ending with an image gets an empty text block to type into`() {
+        noteRepository.notes.value = listOf(
+            existingNote.copy(
+                blocks = existingNote.blocks + NoteBlock.Image(id = "b2", noteId = 7, orderIndex = 2.0, imageUrl = "file:///pic.jpg")
+            )
+        )
+
+        val viewModel = createViewModel(noteId = 7)
+
+        val blocks = viewModel.state.value.blocks
+        assertEquals(3, blocks.size)
+        assertEquals("", (blocks.last() as NoteBlock.Text).text)
+    }
+
+    @Test
+    fun `loaded note ending with text is shown as is`() {
+        noteRepository.notes.value = listOf(existingNote)
+
+        val viewModel = createViewModel(noteId = 7)
+
+        assertEquals(existingNote.blocks, viewModel.state.value.blocks)
+    }
+
+    @Test
+    fun `loaded note exposes its modification time`() {
+        noteRepository.notes.value = listOf(existingNote.copy(updatedAt = 12345))
+
+        val viewModel = createViewModel(noteId = 7)
+
+        assertEquals(12345L, viewModel.state.value.updatedAt)
+    }
+
+    @Test
+    fun `blank text blocks are not saved`() = runTest(UnconfinedTestDispatcher()) {
+        val viewModel = createViewModel(noteId = null)
+        viewModel.onTitleChange("Trip")
+        val firstText = viewModel.state.value.blocks.single()
+        viewModel.updateTextBlock(firstText.id, "Pack bags")
+        viewModel.addImageBlock("file:///pic.jpg")
+
+        viewModel.saveNote()
+
+        val saved = noteRepository.notes.value.single().blocks
+        assertEquals(2, saved.size)
+        assertEquals("Pack bags", (saved[0] as NoteBlock.Text).text)
+        assertTrue(saved[1] is NoteBlock.Image)
+    }
+
+    @Test
+    fun `loaded note with two images in a row gets a paragraph between them`() {
+        noteRepository.notes.value = listOf(
+            existingNote.copy(
+                blocks = listOf(
+                    NoteBlock.Image(id = "i1", noteId = 7, orderIndex = 1.0, imageUrl = "file:///a.jpg"),
+                    NoteBlock.Image(id = "i2", noteId = 7, orderIndex = 2.0, imageUrl = "file:///b.jpg"),
+                )
+            )
+        )
+
+        val viewModel = createViewModel(noteId = 7)
+
+        val blocks = viewModel.state.value.blocks
+        assertEquals(listOf("i1", null, "i2", null), blocks.map { if (it is NoteBlock.Image) it.id else null })
+        val between = blocks[1]
+        assertTrue(between.orderIndex > 1.0 && between.orderIndex < 2.0)
+    }
+
+    @Test
+    fun `removing an image that separated two images keeps a paragraph between the rest`() {
+        val viewModel = createViewModel(noteId = null)
+        viewModel.addImageBlock("file:///a.jpg")
+        viewModel.addImageBlock("file:///b.jpg")
+        viewModel.addImageBlock("file:///c.jpg")
+        val middle = viewModel.state.value.blocks.filterIsInstance<NoteBlock.Image>()[1]
+
+        viewModel.removeBlock(middle.id)
+
+        val blocks = viewModel.state.value.blocks
+        blocks.zipWithNext().forEach { (first, second) ->
+            assertFalse(first is NoteBlock.Image && second is NoteBlock.Image)
+        }
+        assertTrue(blocks.last() is NoteBlock.Text)
+    }
+
+    @Test
+    fun `new note shows the moment it was opened as its date`() {
+        val before = System.currentTimeMillis()
+
+        val viewModel = createViewModel(noteId = null)
+
+        val shownAt = viewModel.state.value.updatedAt
+        assertTrue(shownAt != null && shownAt >= before && shownAt <= System.currentTimeMillis())
+    }
 }

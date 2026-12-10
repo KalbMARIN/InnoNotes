@@ -60,4 +60,31 @@ class RootViewModelTest {
         assertEquals(0, localCache.clearCount)
         assertEquals("u1", localCache.owner)
     }
+
+    @Test
+    fun `transient loading after sign in keeps the app on screen`() = runTest(UnconfinedTestDispatcher()) {
+        // Supabase снова отдаёт «загрузку», когда приложение возвращается из другого экрана
+        // (например, из галереи). Если её пропустить в UI, навигация пересоздаётся и теряет результат.
+        authRepository.currentUserId = "u1"
+        authRepository.authStatus.value = AuthStatus.AUTHENTICATED
+        val viewModel = createViewModel()
+        viewModel.authStatus.launchIn(backgroundScope)
+
+        authRepository.authStatus.value = AuthStatus.LOADING
+
+        assertEquals(AuthStatus.AUTHENTICATED, viewModel.authStatus.value)
+    }
+
+    @Test
+    fun `sign out after sign in is still reported`() = runTest(UnconfinedTestDispatcher()) {
+        authRepository.currentUserId = "u1"
+        authRepository.authStatus.value = AuthStatus.AUTHENTICATED
+        val viewModel = createViewModel()
+        viewModel.authStatus.launchIn(backgroundScope)
+
+        authRepository.authStatus.value = AuthStatus.LOADING
+        authRepository.authStatus.value = AuthStatus.UNAUTHENTICATED
+
+        assertEquals(AuthStatus.UNAUTHENTICATED, viewModel.authStatus.value)
+    }
 }

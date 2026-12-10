@@ -14,5 +14,7 @@ data class NoteDetailState(
     /** Идёт сохранение в облако: повторные нажатия игнорируются. */
     val isSaving: Boolean = false,
     val originalCreatedAt: Long? = null,
+    /** Время последнего изменения сохранённой заметки; у новой заметки `null`. */
+    val updatedAt: Long? = null,
     val isNewNote: Boolean = true
 )

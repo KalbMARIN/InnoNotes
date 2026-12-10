@@ -208,7 +208,6 @@ fun AppNavigation() {
                 state = state,
                 onTitleChange = viewModel::onTitleChange,
                 onBlockTextChange = viewModel::updateTextBlock,
-                onAddTextBlock = viewModel::addTextBlock,
                 onAddImageBlock = viewModel::addImageBlock,
                 onDeleteBlock = viewModel::removeBlock,
                 onSaveClick = viewModel::saveNote,
