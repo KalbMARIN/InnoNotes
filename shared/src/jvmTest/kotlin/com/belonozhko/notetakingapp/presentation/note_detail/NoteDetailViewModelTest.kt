@@ -160,4 +160,65 @@ class NoteDetailViewModelTest {
         assertNull(viewModel.state.value.saveError)
         collector.cancel()
     }
+
+    @Test
+    fun `adding an image adds an empty text block after it to keep writing`() {
+        val viewModel = createViewModel(noteId = null)
+
+        viewModel.addImageBlock("file:///pic.jpg")
+
+        val blocks = viewModel.state.value.blocks
+        assertEquals(3, blocks.size)
+        assertTrue(blocks[1] is NoteBlock.Image)
+        assertEquals("", (blocks[2] as NoteBlock.Text).text)
+    }
+
+    @Test
+    fun `loaded note ending with an image gets an empty text block to type into`() {
+        noteRepository.notes.value = listOf(
+            existingNote.copy(
+                blocks = existingNote.blocks + NoteBlock.Image(id = "b2", noteId = 7, orderIndex = 2.0, imageUrl = "file:///pic.jpg")
+            )
+        )
+
+        val viewModel = createViewModel(noteId = 7)
+
+        val blocks = viewModel.state.value.blocks
+        assertEquals(3, blocks.size)
+        assertEquals("", (blocks.last() as NoteBlock.Text).text)
+    }
+
+    @Test
+    fun `loaded note ending with text is shown as is`() {
+        noteRepository.notes.value = listOf(existingNote)
+
+        val viewModel = createViewModel(noteId = 7)
+
+        assertEquals(existingNote.blocks, viewModel.state.value.blocks)
+    }
+
+    @Test
+    fun `loaded note exposes its modification time`() {
+        noteRepository.notes.value = listOf(existingNote.copy(updatedAt = 12345))
+
+        val viewModel = createViewModel(noteId = 7)
+
+        assertEquals(12345L, viewModel.state.value.updatedAt)
+    }
+
+    @Test
+    fun `blank text blocks are not saved`() = runTest(UnconfinedTestDispatcher()) {
+        val viewModel = createViewModel(noteId = null)
+        viewModel.onTitleChange("Trip")
+        val firstText = viewModel.state.value.blocks.single()
+        viewModel.updateTextBlock(firstText.id, "Pack bags")
+        viewModel.addImageBlock("file:///pic.jpg")
+
+        viewModel.saveNote()
+
+        val saved = noteRepository.notes.value.single().blocks
+        assertEquals(2, saved.size)
+        assertEquals("Pack bags", (saved[0] as NoteBlock.Text).text)
+        assertTrue(saved[1] is NoteBlock.Image)
+    }
 }

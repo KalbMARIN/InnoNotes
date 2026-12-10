@@ -55,8 +55,9 @@ class NoteDetailViewModel(
             if (note != null) {
                 _state.update { it.copy(
                     title = note.title,
-                    blocks = note.blocks,
+                    blocks = withTrailingTextBlock(note.blocks),
                     originalCreatedAt = note.createdAt,
+                    updatedAt = note.updatedAt,
                     isLoading = false
                 ) }
             } else {
@@ -71,14 +72,7 @@ class NoteDetailViewModel(
 
     fun addTextBlock() {
         _state.update { currentState ->
-            val newIndex = getNextOrderIndex(currentState.blocks)
-            val newBlock = NoteBlock.Text(
-                id = generateUniqueId(),
-                noteId = noteId ?: 0L,
-                orderIndex = newIndex,
-                text = ""
-            )
-            currentState.copy(blocks = currentState.blocks + newBlock)
+            currentState.copy(blocks = currentState.blocks + emptyTextBlock(currentState.blocks))
         }
     }
 
@@ -91,7 +85,8 @@ class NoteDetailViewModel(
                 orderIndex = newIndex,
                 imageUrl = imageUrl
             )
-            currentState.copy(blocks = currentState.blocks + newBlock)
+            // Текст в редакторе сплошной: после картинки сразу даём место, чтобы продолжить писать.
+            currentState.copy(blocks = withTrailingTextBlock(currentState.blocks + newBlock))
         }
     }
 
@@ -116,6 +111,17 @@ class NoteDetailViewModel(
         }
     }
 
+    /** Добавляет пустой текстовый блок в конец, если заметка не заканчивается текстом. */
+    private fun withTrailingTextBlock(blocks: List<NoteBlock>): List<NoteBlock> =
+        if (blocks.lastOrNull() is NoteBlock.Text) blocks else blocks + emptyTextBlock(blocks)
+
+    private fun emptyTextBlock(blocks: List<NoteBlock>) = NoteBlock.Text(
+        id = generateUniqueId(),
+        noteId = noteId ?: 0L,
+        orderIndex = getNextOrderIndex(blocks),
+        text = ""
+    )
+
     private fun getNextOrderIndex(blocks: List<NoteBlock>): Double {
         val maxIndex = blocks.maxOfOrNull { it.orderIndex } ?: 0.0
         return maxIndex + 1.0
@@ -136,7 +142,8 @@ class NoteDetailViewModel(
                 insertNoteUseCase(
                     folderId = folderId,
                     title = currentState.title,
-                    blocks = currentState.blocks,
+                    // Пустые абзацы — служебные места для ввода, в заметку их не сохраняем.
+                    blocks = currentState.blocks.filterNot { it is NoteBlock.Text && it.text.isBlank() },
                     noteId = noteId,
                     originalCreatedAt = currentState.originalCreatedAt
                 )
