@@ -37,11 +37,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import notetakingapp.shared.generated.resources.Res
+import com.belonozhko.notetakingapp.presentation.theme.IconInactive
 import notetakingapp.shared.generated.resources.img_onboard_1
 import notetakingapp.shared.generated.resources.img_onboard_2
 import notetakingapp.shared.generated.resources.img_onboard_3
 import notetakingapp.shared.generated.resources.img_onboard_4
-import notetakingapp.shared.generated.resources.onboarding_continue_google
+import notetakingapp.shared.generated.resources.onboarding_start
 import notetakingapp.shared.generated.resources.onboarding_page1_title
 import notetakingapp.shared.generated.resources.onboarding_page2_title
 import notetakingapp.shared.generated.resources.onboarding_page3_title
@@ -143,7 +144,7 @@ fun OnboardingScreen(
             horizontalArrangement = Arrangement.Center
         ) {
             repeat(pages.size) { iteration ->
-                val color = if (pagerState.currentPage == iteration) MaterialTheme.colorScheme.primary else Color.LightGray
+                val color = if (pagerState.currentPage == iteration) MaterialTheme.colorScheme.primary else IconInactive
                 Box(
                     modifier = Modifier
                         .padding(4.dp)
@@ -171,7 +172,7 @@ fun OnboardingScreen(
             shape = RoundedCornerShape(28.dp)
         ) {
             Text(
-                text = stringResource(Res.string.onboarding_continue_google),
+                text = stringResource(Res.string.onboarding_start),
                 fontSize = 16.sp,
                 color = Color.White
             )
