@@ -7,10 +7,9 @@
     <string name="common_search">Поиск</string>
     <string name="common_add">Добавить</string>
 
-    <string name="button_add_image">Картинка</string>
-    <string name="button_add_text">Текст</string>
+    <string name="button_add_image">Добавить картинку</string>
 
-    <string name="note_block_text_placeholder">Введите текст...</string>
+    <string name="note_block_text_placeholder">Начните писать…</string>
     <string name="note_block_image_placeholder">Картинка: %1$s</string>
 
     <string name="error_empty_folder_name">Имя папки не может быть пустым</string>
@@ -44,7 +43,7 @@
     <string name="folder_add_note_desc">Новая заметка</string>
     <string name="folder_note_date_placeholder">22.09.2022</string>
 
-    <string name="content_description_delete_block">Удалить блок</string>
+    <string name="content_description_delete_block">Убрать картинку</string>
 
     <string name="error_empty_fields">Заполните все поля</string>
     <string name="error_sign_in">Ошибка входа: %1$s</string>
