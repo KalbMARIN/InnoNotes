@@ -294,15 +294,6 @@ fun NoteCard(
                     fontSize = 12.sp,
                     color = TextSecondary
                 )
-
-//                if (note.isLocked) {
-//                    Icon(
-//                        imageVector = Icons.Default.Lock,
-//                        contentDescription = "Заблокировано",
-//                        tint = Color(0xFFA0A0B0),
-//                        modifier = Modifier.size(16.dp)
-//                    )
-//                }
             }
         }
     }

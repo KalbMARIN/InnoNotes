@@ -46,4 +46,19 @@ class NoteDateFormatterTest {
         // Часы на другом устройстве могут спешить: не пишем «Сегодня» для завтрашней даты.
         assertEquals("11 дек", formatNoteDate(millis(2026, 12, 11, 8, 0), now, zone))
     }
+
+    @Test
+    fun `last day of previous year is yesterday on new year day`() {
+        val newYear = LocalDateTime(2027, 1, 1, 10, 0).toInstant(zone)
+        assertEquals("Вчера, 22:15", formatNoteDate(millis(2026, 12, 31, 22, 15), newYear, zone))
+    }
+
+    @Test
+    fun `zone behind UTC moves the date back`() {
+        // 02:00 UTC 10 декабря — это ещё 21:00 9 декабря в Нью-Йорке.
+        val ny = TimeZone.of("America/New_York")
+        val nowNy = LocalDateTime(2026, 12, 10, 12, 0).toInstant(ny)
+        val earlyUtc = LocalDateTime(2026, 12, 10, 2, 0).toInstant(TimeZone.UTC).toEpochMilliseconds()
+        assertEquals("Вчера, 21:00", formatNoteDate(earlyUtc, nowNy, ny))
+    }
 }
