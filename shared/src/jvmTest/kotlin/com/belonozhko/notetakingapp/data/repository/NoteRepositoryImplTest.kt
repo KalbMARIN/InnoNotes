@@ -169,6 +169,64 @@ class NoteRepositoryImplTest {
         assertTrue(remote.notes.isEmpty())
     }
 
+    @Test
+    fun `syncNotes sets folder note count to the synced notes`() = runTest {
+        remote.notes = mutableListOf(serverNote(10, TEXT_BLOCK), serverNote(11, TEXT_BLOCK))
+
+        repository.syncNotes(FOLDER)
+
+        assertEquals(2, folderNoteCount())
+    }
+
+    @Test
+    fun `creating a note increases folder note count`() = runTest {
+        repository.insertNote(note(id = 0, title = "New"))
+
+        assertEquals(1, folderNoteCount())
+    }
+
+    @Test
+    fun `updating a note keeps folder note count`() = runTest {
+        remote.notes = mutableListOf(serverNote(10, TEXT_BLOCK))
+        repository.syncNotes(FOLDER)
+
+        repository.insertNote(note(id = 10, title = "Edited"))
+
+        assertEquals(1, folderNoteCount())
+    }
+
+    @Test
+    fun `deleting a note decreases folder note count`() = runTest {
+        remote.notes = mutableListOf(serverNote(10, TEXT_BLOCK), serverNote(11, TEXT_BLOCK))
+        repository.syncNotes(FOLDER)
+
+        repository.deleteNoteById(10)
+
+        assertEquals(1, folderNoteCount())
+    }
+
+    @Test
+    fun `deleting a note missing in Room keeps folder note count`() = runTest {
+        remote.notes = mutableListOf(serverNote(10, TEXT_BLOCK))
+        repository.syncNotes(FOLDER)
+        remote.notes += serverNote(99, TEXT_BLOCK)
+
+        repository.deleteNoteById(99)
+
+        assertEquals(1, folderNoteCount())
+    }
+
+    @Test
+    fun `folder note count never goes below zero`() = runTest {
+        insertLocal(10)
+
+        repository.deleteNoteById(10)
+
+        assertEquals(0, folderNoteCount())
+    }
+
+    private suspend fun folderNoteCount(): Int = db.folderDao().getFolderById(FOLDER)!!.noteCount
+
     private suspend fun insertLocal(id: Long, title: String = "N") {
         db.noteDao().insertNote(NoteEntity(id = id, folderId = FOLDER, title = title, createdAt = 0, updatedAt = 0))
     }

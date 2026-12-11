@@ -5,5 +5,6 @@ data class Folder(
     val name: String,
     val createdAt: Long,
     val ownerId: String,
-    val memberCount: Int
+    val memberCount: Int,
+    val noteCount: Int = 0
 )

@@ -57,7 +57,37 @@ interface NoteDao {
             deleteNotesByFolderExcept(folderId, keepIds)
         }
         notes.forEach { upsertNoteWithBlocks(it.note, it.blocks) }
+        // Заметки папки теперь полностью совпадают с сервером: число на карточке берём из них.
+        recountFolderNotes(folderId)
     }
+
+    /**
+     * Новая заметка: сохраняем её и сразу увеличиваем число заметок на карточке папки.
+     * Вызывать только для заметки, только что созданной на сервере: для существующей счётчик вырастет ложно.
+     */
+    @Transaction
+    suspend fun insertNewNoteWithBlocks(note: NoteEntity, blocks: List<NoteBlockEntity>): Long {
+        val id = upsertNoteWithBlocks(note, blocks)
+        changeFolderNoteCount(note.folderId, +1)
+        return id
+    }
+
+    /** Удаляет заметку и уменьшает число заметок на карточке её папки. */
+    @Transaction
+    suspend fun deleteNoteAndUpdateCount(id: Long) {
+        val folderId = getFolderIdOfNote(id) ?: return
+        deleteNoteById(id)
+        changeFolderNoteCount(folderId, -1)
+    }
+
+    @Query("SELECT folderId FROM notes WHERE id = :id")
+    suspend fun getFolderIdOfNote(id: Long): Long?
+
+    @Query("UPDATE folders SET noteCount = (SELECT COUNT(*) FROM notes WHERE folderId = :folderId) WHERE id = :folderId")
+    suspend fun recountFolderNotes(folderId: Long)
+
+    @Query("UPDATE folders SET noteCount = MAX(0, noteCount + :delta) WHERE id = :folderId")
+    suspend fun changeFolderNoteCount(folderId: Long, delta: Int)
 
     @Query("DELETE FROM notes WHERE folderId = :folderId")
     suspend fun deleteNotesByFolder(folderId: Long)

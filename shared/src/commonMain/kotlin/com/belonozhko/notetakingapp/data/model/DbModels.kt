@@ -10,7 +10,9 @@ data class FolderDto(
     val name: String,
     @SerialName("user_id") val userId: String? = null,
     /** Число участников из встроенного запроса `folder_members(count)`; PostgREST отдаёт его списком из одного элемента. */
-    @SerialName("folder_members") val members: List<CountDto> = emptyList()
+    @SerialName("folder_members") val members: List<CountDto> = emptyList(),
+    /** Число заметок из встроенного запроса `notes(count)`; RLS считает только видимые пользователю заметки. */
+    @SerialName("notes") val notes: List<CountDto> = emptyList()
 )
 
 /** Результат агрегата PostgREST `count`, например `folder_members(count)`. */

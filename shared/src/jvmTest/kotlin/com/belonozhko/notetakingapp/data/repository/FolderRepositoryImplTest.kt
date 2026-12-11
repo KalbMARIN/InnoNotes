@@ -204,4 +204,15 @@ class FolderRepositoryImplTest {
         assertEquals("cancelled", error.message)
         assertEquals(1, repository.getAllFolders().first().size)
     }
+
+    @Test
+    fun `syncFolders stores note count from server`() = runTest {
+        remote.folders = listOf(
+            FolderDto(id = 1, name = "Work", userId = "u1", notes = listOf(CountDto(5)))
+        )
+
+        assertTrue(repository.syncFolders().isSuccess)
+
+        assertEquals(5, repository.getAllFolders().first().single().noteCount)
+    }
 }

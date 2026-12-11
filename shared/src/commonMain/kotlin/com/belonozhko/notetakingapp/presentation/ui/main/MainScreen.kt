@@ -88,6 +88,7 @@ import notetakingapp.shared.generated.resources.ic_lucide_user
 import notetakingapp.shared.generated.resources.main_dialog_label_folder_name
 import notetakingapp.shared.generated.resources.main_dialog_title_new_folder
 import notetakingapp.shared.generated.resources.ic_lucide_folder
+import notetakingapp.shared.generated.resources.ic_lucide_users
 import notetakingapp.shared.generated.resources.ic_lucide_folder_plus
 import notetakingapp.shared.generated.resources.main_empty_hint
 import notetakingapp.shared.generated.resources.main_empty_title
@@ -437,11 +438,11 @@ fun FolderCardPlaceholder(
                 .clip(FolderShape())
                 .clickable { onFolderClick() }
         ) {
+          Box(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier.padding((24 * scale).dp)
             ) {
 
-                // Бейдж — в ряду с кругом, по центру круга: выше его обрезал бы вырез папки.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -460,10 +461,6 @@ fun FolderCardPlaceholder(
                             modifier = Modifier.size((24 * scale).dp)
                         )
                     }
-                    if (folder.isShared) {
-                        Spacer(modifier = Modifier.weight(1f))
-                        SharedBadge()
-                    }
                 }
                 Spacer(Modifier.weight(1f))
                 Text(
@@ -476,31 +473,48 @@ fun FolderCardPlaceholder(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = folder.displayDate,
+                    text = folder.noteCountLabel,
                     color = TextSecondary,
                     fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            // Общая папка: подложка в правом верхнем углу под вырезом. Внешний угол обрезается формой папки
+            // и повторяет её скругление, внутренний — мягкий.
+            if (folder.isShared) {
+                SharedCorner(
+                    scale = scale,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = (32 * scale).dp)
+                )
+            }
+          }
         }
     }
 }
 
-/** Бейдж «Общая» на карточке папки, которой пользуются несколько человек. */
+/** Подложка со значком общей папки в правом верхнем углу карточки. Подпись — для скринридера. */
 @Composable
-private fun SharedBadge() {
+private fun SharedCorner(scale: Float, modifier: Modifier = Modifier) {
     val primaryColor = MaterialTheme.colorScheme.primary
-    Text(
-        text = stringResource(Res.string.folder_shared_badge),
-        color = primaryColor,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(primaryColor.copy(alpha = 0.1f))
-            .padding(horizontal = 8.dp, vertical = 2.dp)
-    )
+    val description = stringResource(Res.string.folder_shared_badge)
+    // Квадратная подложка, иконка по центру.
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size((44 * scale).dp)
+            .background(primaryColor.copy(alpha = 0.12f), RoundedCornerShape(bottomStart = (20 * scale).dp))
+            .semantics { contentDescription = description }
+    ) {
+        Icon(
+            painter = painterResource(Res.drawable.ic_lucide_users),
+            contentDescription = null,
+            tint = primaryColor,
+            modifier = Modifier.size((20 * scale).dp)
+        )
+    }
 }
 
 /** Пустой экран без папок: объясняет, что делать дальше, вместо пустого фона. */

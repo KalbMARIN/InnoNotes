@@ -1,34 +1,30 @@
 package com.belonozhko.notetakingapp.presentation.mapper
 
 import com.belonozhko.notetakingapp.domain.model.Folder
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class FolderUiMapperTest {
 
-    private val zone = TimeZone.of("Europe/Moscow")
-    private val now = LocalDateTime(2026, 12, 11, 12, 0).toInstant(zone)
+    private fun label(noteCount: Int) =
+        Folder(id = 1, name = "Trips", createdAt = 0, ownerId = "u1", memberCount = 0, noteCount = noteCount)
+            .toUi(currentUserId = "u1")
+            .noteCountLabel
 
     @Test
-    fun `folder card shows a readable creation date`() {
-        val createdAt = LocalDateTime(2026, 5, 3, 9, 0).toInstant(zone).toEpochMilliseconds()
-        val folder = Folder(id = 1, name = "Trips", createdAt = createdAt, ownerId = "u1", memberCount = 0)
-
-        val ui = folder.toUi(currentUserId = "u1", now = now, timeZone = zone)
-
-        assertEquals("3 мая", ui.displayDate)
+    fun `empty folder says there are no notes`() {
+        assertEquals("Нет заметок", label(0))
     }
 
     @Test
-    fun `folder created today shows time`() {
-        val createdAt = LocalDateTime(2026, 12, 11, 9, 30).toInstant(zone).toEpochMilliseconds()
-        val folder = Folder(id = 1, name = "Trips", createdAt = createdAt, ownerId = "u1", memberCount = 0)
-
-        val ui = folder.toUi(currentUserId = "u1", now = now, timeZone = zone)
-
-        assertEquals("Сегодня, 09:30", ui.displayDate)
+    fun `note count uses russian plural forms`() {
+        assertEquals("1 заметка", label(1))
+        assertEquals("3 заметки", label(3))
+        assertEquals("5 заметок", label(5))
+        assertEquals("11 заметок", label(11))
+        assertEquals("14 заметок", label(14))
+        assertEquals("21 заметка", label(21))
+        assertEquals("22 заметки", label(22))
+        assertEquals("112 заметок", label(112))
     }
 }

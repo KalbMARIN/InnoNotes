@@ -21,7 +21,7 @@ const val DATABASE_NAME = "notes.db"
         NoteBlockEntity::class,
         CacheMetaEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 @ConstructedBy(AppDatabaseConstructor::class)
