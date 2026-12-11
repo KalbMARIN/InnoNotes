@@ -13,11 +13,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -33,13 +31,11 @@ import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -71,7 +67,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import com.belonozhko.notetakingapp.presentation.model.FolderUiModel
 import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.action_sign_out
@@ -81,9 +76,7 @@ import notetakingapp.shared.generated.resources.common_create
 import notetakingapp.shared.generated.resources.folder_shared_badge
 import notetakingapp.shared.generated.resources.account_menu_desc
 import notetakingapp.shared.generated.resources.ic_lucide_log_out
-import notetakingapp.shared.generated.resources.ic_lucide_notebook_pen
 import notetakingapp.shared.generated.resources.ic_lucide_plus
-import notetakingapp.shared.generated.resources.ic_lucide_settings
 import notetakingapp.shared.generated.resources.ic_lucide_user
 import notetakingapp.shared.generated.resources.main_dialog_label_folder_name
 import notetakingapp.shared.generated.resources.main_dialog_title_new_folder
@@ -92,10 +85,7 @@ import notetakingapp.shared.generated.resources.ic_lucide_users
 import notetakingapp.shared.generated.resources.ic_lucide_folder_plus
 import notetakingapp.shared.generated.resources.main_empty_hint
 import notetakingapp.shared.generated.resources.main_empty_title
-import notetakingapp.shared.generated.resources.nav_notes
-import notetakingapp.shared.generated.resources.nav_settings
 import notetakingapp.shared.generated.resources.main_header_title
-import com.belonozhko.notetakingapp.presentation.theme.IconInactive
 import com.belonozhko.notetakingapp.presentation.theme.TextSecondary
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
@@ -194,7 +184,8 @@ fun MainScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButtonPosition = FabPosition.Center,
+        // Нижней панели нет: её пункты ничего не делали. «+» — обычная кнопка в правом нижнем углу.
+        floatingActionButtonPosition = FabPosition.End,
         floatingActionButton = {
             val primaryShadowColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
 
@@ -205,8 +196,6 @@ fun MainScreen(
                 shape = RoundedCornerShape(16.dp),
                 elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp),
                 modifier = Modifier
-                    .zIndex(1f)
-                    .offset(y = 44.dp)
                     .size(56.dp)
                     .shadow(
                         elevation = 12.dp,
@@ -214,61 +203,12 @@ fun MainScreen(
                         spotColor = primaryShadowColor,
                         ambientColor = primaryShadowColor
                     )
-
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_lucide_plus),
                     contentDescription = stringResource(Res.string.common_add),
                     modifier = Modifier.size(28.dp)
                 )
-            }
-        },
-        bottomBar = {
-            Surface(
-                color = Color.White,
-                tonalElevation = 0.dp,
-                shadowElevation = 0.dp,
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 16.dp)
-                    .navigationBarsPadding()
-                    .shadow(
-                        elevation = 16.dp,
-                        shape = RoundedCornerShape(24.dp),
-                        spotColor = Color.Black.copy(alpha = 0.2f),
-                        ambientColor = Color.Black.copy(alpha = 0.04f)
-                    )
-                    .fillMaxWidth()
-                    .height(64.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 64.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = { /* TODO */ }) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_lucide_notebook_pen),
-                            contentDescription = stringResource(Res.string.nav_notes),
-                            tint = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(56.dp))
-
-                    IconButton(onClick = { /* TODO */ }) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_lucide_settings),
-                            contentDescription = stringResource(Res.string.nav_settings),
-                            tint = IconInactive,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                }
             }
         }
     ) { paddingValues ->

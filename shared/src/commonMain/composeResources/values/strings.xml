@@ -4,7 +4,6 @@
     <string name="common_create">Создать</string>
     <string name="common_save">Сохранить</string>
     <string name="common_back">Назад</string>
-    <string name="common_search">Поиск</string>
     <string name="common_add">Добавить</string>
 
     <string name="button_add_image">Добавить картинку</string>
@@ -41,8 +40,6 @@
     <string name="main_header_title">Мои заметки</string>
     <string name="main_empty_title">Пока нет папок</string>
     <string name="main_empty_hint">Нажмите «+» внизу, чтобы создать первую папку для заметок</string>
-    <string name="nav_notes">Заметки</string>
-    <string name="nav_settings">Настройки</string>
 
     <string name="folder_screen_default_title">Название папки</string>
     <string name="folder_add_note_text">Новая заметка</string>
