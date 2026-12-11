@@ -57,7 +57,6 @@ import notetakingapp.shared.generated.resources.onboarding_welcome_text
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-
 @Composable
 fun OnboardingScreen(
     onContinueClicked: () -> Unit
@@ -90,7 +89,6 @@ fun OnboardingScreen(
             .padding(top = 88.dp, bottom = 48.dp, start = 24.dp, end = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
         Text(
             text = buildAnnotatedString {
                 append(stringResource(Res.string.onboarding_welcome_text))

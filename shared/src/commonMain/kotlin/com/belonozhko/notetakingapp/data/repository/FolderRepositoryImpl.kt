@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.Instant
 
-
 class FolderRepositoryImpl(
     private val folderDao: FolderDao,
     private val remote: FolderRemoteDataSource

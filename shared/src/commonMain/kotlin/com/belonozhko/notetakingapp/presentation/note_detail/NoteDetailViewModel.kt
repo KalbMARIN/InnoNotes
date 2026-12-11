@@ -20,7 +20,6 @@ import notetakingapp.shared.generated.resources.error_empty_note_title
 import notetakingapp.shared.generated.resources.error_note_save_failed
 import notetakingapp.shared.generated.resources.error_note_unavailable
 
-
 sealed interface NoteDetailEffect {
     data object NavigateBack : NoteDetailEffect
 }

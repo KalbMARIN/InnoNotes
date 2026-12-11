@@ -52,7 +52,6 @@ import com.belonozhko.notetakingapp.domain.usecase.sharing.ShareFolderUseCase
 import com.belonozhko.notetakingapp.presentation.share.ShareViewModel
 
 val dataModule = module {
-
     single<AppDatabase> { createAppDatabase() }
 
     single { provideSupabaseClient() }
@@ -72,7 +71,6 @@ val dataModule = module {
     factory { SignInUseCase(repository = get()) }
     factory { SignUpUseCase(repository = get()) }
 }
-
 
 val domainModule = module {
     factory { GetFoldersUseCase(repository = get()) }
@@ -95,7 +93,6 @@ val domainModule = module {
     factory { GetAuthStatusUseCase(repository = get()) }
 }
 
-
 val presentationModule = module {
     viewModel {
         RootViewModel(
@@ -114,7 +111,6 @@ val presentationModule = module {
             syncFoldersUseCase = get(),
             getCurrentUserIdUseCase = get()
         )
-
     }
 
     viewModel { (folderId: Long) ->

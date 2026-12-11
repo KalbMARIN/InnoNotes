@@ -59,7 +59,6 @@ import notetakingapp.shared.generated.resources.share_title
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FolderScreen(

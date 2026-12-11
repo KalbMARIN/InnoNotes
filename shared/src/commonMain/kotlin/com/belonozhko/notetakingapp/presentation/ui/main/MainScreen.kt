@@ -91,7 +91,6 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-
 object FolderConfig {
     val backgroundColor = Color.White
     val cornerRadius = 24.dp
@@ -302,8 +301,6 @@ fun FoldersGrid(
     folders: List<FolderUiModel>,
     onFolderClick: (Long) -> Unit
 ) {
-
-
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         contentPadding = PaddingValues(16.dp),
@@ -335,13 +332,11 @@ fun FolderCardPlaceholder(
     )
     val folderColor = cardColors[(folder.id % cardColors.size).toInt()]
 
-
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
     ) {
-
         val scale = maxWidth.value / 160f
 
         Box(
@@ -360,7 +355,6 @@ fun FolderCardPlaceholder(
                 .rotate(-10f)
                 .background(semiTransparentPrimary, RoundedCornerShape(10))
         )
-
 
         Card(
             shape = FolderShape(),
@@ -381,7 +375,6 @@ fun FolderCardPlaceholder(
             Column(
                 modifier = Modifier.padding((24 * scale).dp)
             ) {
-
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically

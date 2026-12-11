@@ -17,7 +17,6 @@ import notetakingapp.shared.generated.resources.error_sign_in
 import notetakingapp.shared.generated.resources.error_sign_up
 import org.jetbrains.compose.resources.getString
 
-
 class AuthViewModel(
     private val signInUseCase: SignInUseCase,
     private val signUpUseCase: SignUpUseCase
