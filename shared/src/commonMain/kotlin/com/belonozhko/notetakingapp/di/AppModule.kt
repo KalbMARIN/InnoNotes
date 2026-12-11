@@ -120,7 +120,6 @@ val presentationModule = module {
     viewModel { (folderId: Long) ->
         NoteListViewModel(
             getNotesByFolderUseCase = get(),
-            insertNoteUseCase = get(),
             deleteNoteUseCase = get(),
             syncNotesUseCase = get(),
             getFolderUseCase = get(),

@@ -9,7 +9,6 @@ data class NoteListState(
     val folderName: String = "",
     /** Делиться папкой может только владелец. */
     val canShare: Boolean = false,
-    val errorMessage: StringResource? = null,
     val isRefreshing: Boolean = false,
     /** Ошибка обновления из облака: показывается в snackbar, кэш остаётся на экране. */
     val refreshError: StringResource? = null

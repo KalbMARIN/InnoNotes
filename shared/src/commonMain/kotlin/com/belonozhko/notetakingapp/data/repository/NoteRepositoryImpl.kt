@@ -69,10 +69,6 @@ class NoteRepositoryImpl(
         }
     }
 
-    override suspend fun deleteNote(note: Note) {
-        deleteNoteById(note.id)
-    }
-
     // Без сети заметку не трогаем: иначе она вернётся при следующей синхронизации.
     override suspend fun deleteNoteById(id: Long) {
         try {

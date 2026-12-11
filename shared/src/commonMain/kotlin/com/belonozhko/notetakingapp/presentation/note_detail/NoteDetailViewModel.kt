@@ -196,8 +196,4 @@ class NoteDetailViewModel(
     fun onSaveErrorShown() {
         _state.update { it.copy(saveError = null) }
     }
-
-    fun dismissError() {
-        _state.update { it.copy(errorMessage = null) }
-    }
 }
