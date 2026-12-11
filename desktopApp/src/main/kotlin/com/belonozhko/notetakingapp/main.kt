@@ -28,7 +28,7 @@ private fun ApplicationScope.AppWindow(icon: BitmapPainter?) {
     )
     Window(
         onCloseRequest = ::exitApplication,
-        title = "NoteTakingApp",
+        title = "InnoNotes",
         icon = icon,
         state = state
     ) {

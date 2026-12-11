@@ -21,7 +21,7 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "com.belonozhko.notetakingapp"
+            packageName = "InnoNotes"
             packageVersion = "1.0.0"
 
             macOS {
