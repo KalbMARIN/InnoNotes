@@ -68,6 +68,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.belonozhko.notetakingapp.presentation.model.FolderUiModel
+import com.belonozhko.notetakingapp.presentation.model.asString
 import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.action_sign_out
 import notetakingapp.shared.generated.resources.common_add
@@ -406,7 +407,7 @@ fun FolderCardPlaceholder(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = folder.noteCountLabel,
+                    text = folder.noteCountLabel.asString(),
                     color = TextSecondary,
                     fontSize = 12.sp,
                     maxLines = 1,

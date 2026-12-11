@@ -1,6 +1,10 @@
 package com.belonozhko.notetakingapp.presentation.mapper
 
 import com.belonozhko.notetakingapp.domain.model.Folder
+import com.belonozhko.notetakingapp.presentation.model.UiText
+import notetakingapp.shared.generated.resources.Res
+import notetakingapp.shared.generated.resources.folder_no_notes
+import notetakingapp.shared.generated.resources.folder_note_count
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -12,19 +16,14 @@ class FolderUiMapperTest {
             .noteCountLabel
 
     @Test
-    fun `empty folder says there are no notes`() {
-        assertEquals("Нет заметок", label(0))
+    fun `empty folder uses the no-notes string`() {
+        assertEquals(UiText.Resource(Res.string.folder_no_notes), label(0))
     }
 
     @Test
-    fun `note count uses russian plural forms`() {
-        assertEquals("1 заметка", label(1))
-        assertEquals("3 заметки", label(3))
-        assertEquals("5 заметок", label(5))
-        assertEquals("11 заметок", label(11))
-        assertEquals("14 заметок", label(14))
-        assertEquals("21 заметка", label(21))
-        assertEquals("22 заметки", label(22))
-        assertEquals("112 заметок", label(112))
+    fun `non-empty folder uses the plural with the count`() {
+        for (count in listOf(1, 2, 5, 11, 21)) {
+            assertEquals(UiText.Plural(Res.plurals.folder_note_count, count, listOf(count)), label(count))
+        }
     }
 }

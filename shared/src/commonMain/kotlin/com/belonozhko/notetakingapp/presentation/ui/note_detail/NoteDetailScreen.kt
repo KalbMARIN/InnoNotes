@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.SubcomposeAsyncImage
 import com.belonozhko.notetakingapp.domain.model.NoteBlock
 import com.belonozhko.notetakingapp.presentation.mapper.formatNoteDate
+import com.belonozhko.notetakingapp.presentation.model.asString
 import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailState
 import com.belonozhko.notetakingapp.presentation.theme.IconInactive
 import com.belonozhko.notetakingapp.presentation.theme.TextSecondary
@@ -255,7 +256,7 @@ private fun NoteContent(
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = state.updatedAt?.let { formatNoteDate(it) }.orEmpty(),
+                    text = state.updatedAt?.let { formatNoteDate(it).asString() }.orEmpty(),
                     color = TextSecondary,
                     fontSize = 14.sp
                 )

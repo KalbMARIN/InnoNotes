@@ -1,36 +1,57 @@
 package com.belonozhko.notetakingapp.presentation.mapper
 
+import com.belonozhko.notetakingapp.presentation.model.UiText
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
+import notetakingapp.shared.generated.resources.Res
+import notetakingapp.shared.generated.resources.month_short_1
+import notetakingapp.shared.generated.resources.month_short_10
+import notetakingapp.shared.generated.resources.month_short_11
+import notetakingapp.shared.generated.resources.month_short_12
+import notetakingapp.shared.generated.resources.month_short_2
+import notetakingapp.shared.generated.resources.month_short_3
+import notetakingapp.shared.generated.resources.month_short_4
+import notetakingapp.shared.generated.resources.month_short_5
+import notetakingapp.shared.generated.resources.month_short_6
+import notetakingapp.shared.generated.resources.month_short_7
+import notetakingapp.shared.generated.resources.month_short_8
+import notetakingapp.shared.generated.resources.month_short_9
+import notetakingapp.shared.generated.resources.note_date_day_month
+import notetakingapp.shared.generated.resources.note_date_day_month_year
+import notetakingapp.shared.generated.resources.note_date_today
+import notetakingapp.shared.generated.resources.note_date_yesterday
 
 private val shortMonths = listOf(
-    "янв", "фев", "мар", "апр", "мая", "июн",
-    "июл", "авг", "сен", "окт", "ноя", "дек"
+    Res.string.month_short_1, Res.string.month_short_2, Res.string.month_short_3,
+    Res.string.month_short_4, Res.string.month_short_5, Res.string.month_short_6,
+    Res.string.month_short_7, Res.string.month_short_8, Res.string.month_short_9,
+    Res.string.month_short_10, Res.string.month_short_11, Res.string.month_short_12
 )
 
 /**
- * Дата изменения заметки для карточки: «Сегодня, 14:32», «Вчера, 09:05», «10 дек»,
- * а для прошлых лет — «10 дек 2025». Интерфейс пока только на русском.
+ * Дата изменения заметки для карточки: «Today, 14:32», «Yesterday, 09:05», «Dec 10»,
+ * а для прошлых лет — «Dec 10, 2025». Порядок дня и месяца задают шаблоны в ресурсах,
+ * поэтому по-русски это «10 дек» и «10 дек 2025».
  */
 fun formatNoteDate(
     epochMillis: Long,
     now: Instant = Clock.System.now(),
     timeZone: TimeZone = TimeZone.currentSystemDefault()
-): String {
+): UiText {
     val date = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(timeZone)
     val today = now.toLocalDateTime(timeZone).date
     val time = "${date.hour.twoDigits()}:${date.minute.twoDigits()}"
-    val dayAndMonth = "${date.dayOfMonth} ${shortMonths[date.monthNumber - 1]}"
+    val month = UiText.Resource(shortMonths[date.monthNumber - 1])
 
     return when {
-        date.date == today -> "Сегодня, $time"
-        date.date == today.minus(1, DateTimeUnit.DAY) -> "Вчера, $time"
-        date.year == today.year -> dayAndMonth
-        else -> "$dayAndMonth ${date.year}"
+        date.date == today -> UiText.Resource(Res.string.note_date_today, listOf(time))
+        date.date == today.minus(1, DateTimeUnit.DAY) -> UiText.Resource(Res.string.note_date_yesterday, listOf(time))
+        date.year == today.year -> UiText.Resource(Res.string.note_date_day_month, listOf(date.dayOfMonth, month))
+        else -> UiText.Resource(Res.string.note_date_day_month_year, listOf(date.dayOfMonth, month, date.year))
     }
 }
 
