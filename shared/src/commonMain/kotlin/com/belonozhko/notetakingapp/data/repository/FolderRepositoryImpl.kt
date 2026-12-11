@@ -50,7 +50,8 @@ class FolderRepositoryImpl(
                 name = dto.name,
                 createdAt = parseCreatedAt(dto.createdAt),
                 ownerId = ownerId,
-                memberCount = dto.members.firstOrNull()?.count?.toInt() ?: 0
+                memberCount = dto.members.firstOrNull()?.count?.toInt() ?: 0,
+                noteCount = dto.notes.firstOrNull()?.count?.toInt() ?: 0
             )
         }
         folderDao.replaceAll(entities)

@@ -62,7 +62,11 @@ class NoteRepositoryImpl(
         if (saved == null) throw NoteUnavailableException()
 
         val local = saved.toNoteWithBlocks()
-        noteDao.upsertNoteWithBlocks(local.note, local.blocks)
+        if (note.id == 0L) {
+            noteDao.insertNewNoteWithBlocks(local.note, local.blocks)
+        } else {
+            noteDao.upsertNoteWithBlocks(local.note, local.blocks)
+        }
     }
 
     override suspend fun deleteNote(note: Note) {
@@ -78,6 +82,6 @@ class NoteRepositoryImpl(
         } catch (e: Exception) {
             throw NoteDeleteException(e)
         }
-        noteDao.deleteNoteById(id)
+        noteDao.deleteNoteAndUpdateCount(id)
     }
 }

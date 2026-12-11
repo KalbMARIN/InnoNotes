@@ -3,7 +3,8 @@ package com.belonozhko.notetakingapp.presentation.model
 data class FolderUiModel(
     val id: Long,
     val name: String,
-    val displayDate: String,
+    /** Подпись на карточке: «3 заметки». */
+    val noteCountLabel: String,
     /** Папкой пользуются несколько человек: показывается бейдж «Общая». */
     val isShared: Boolean,
     /** Текущий пользователь — владелец: только он может удалить папку и делиться ею. */

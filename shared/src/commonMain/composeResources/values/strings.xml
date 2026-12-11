@@ -68,7 +68,7 @@
     <string name="error_note_unavailable">Заметка больше недоступна: её удалили или у вас забрали доступ. Скопируйте текст, чтобы не потерять его.</string>
     <string name="error_refresh_failed">Не удалось обновить. Проверьте подключение к интернету.</string>
     <string name="image_unavailable">Изображение доступно только на устройстве автора</string>
-    <string name="folder_shared_badge">Общая</string>
+    <string name="folder_shared_badge">Общая папка</string>
     <string name="share_title">Поделиться папкой</string>
     <string name="share_email_hint">Email участника</string>
     <string name="share_add">Добавить</string>

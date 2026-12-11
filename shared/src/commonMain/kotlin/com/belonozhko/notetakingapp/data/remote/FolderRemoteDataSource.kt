@@ -19,7 +19,7 @@ class SupabaseFolderRemoteDataSource(
 
     override suspend fun fetchAll(): List<FolderDto> =
         supabase.postgrest[TABLE]
-            .select(Columns.raw("*, folder_members(count)"))
+            .select(Columns.raw("*, folder_members(count), notes(count)"))
             .decodeList<FolderDto>()
 
     override suspend fun create(name: String): FolderDto =
