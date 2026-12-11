@@ -500,10 +500,11 @@ fun FolderCardPlaceholder(
 private fun SharedCorner(scale: Float, modifier: Modifier = Modifier) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val description = stringResource(Res.string.folder_shared_badge)
+    // Квадратная подложка; иконка смещена к правому краю, ближе к углу папки.
     Box(
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.CenterEnd,
         modifier = modifier
-            .size(width = (56 * scale).dp, height = (44 * scale).dp)
+            .size((44 * scale).dp)
             .background(primaryColor.copy(alpha = 0.12f), RoundedCornerShape(bottomStart = (20 * scale).dp))
             .semantics { contentDescription = description }
     ) {
@@ -511,7 +512,9 @@ private fun SharedCorner(scale: Float, modifier: Modifier = Modifier) {
             painter = painterResource(Res.drawable.ic_lucide_users),
             contentDescription = null,
             tint = primaryColor,
-            modifier = Modifier.size((20 * scale).dp)
+            modifier = Modifier
+                .padding(end = (8 * scale).dp)
+                .size((20 * scale).dp)
         )
     }
 }
