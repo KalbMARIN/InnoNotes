@@ -49,11 +49,9 @@ import notetakingapp.shared.generated.resources.Res
 import org.jetbrains.compose.resources.painterResource
 import notetakingapp.shared.generated.resources.ic_lucide_chevron_left
 import notetakingapp.shared.generated.resources.ic_lucide_share_2
-import notetakingapp.shared.generated.resources.ic_lucide_search
 import notetakingapp.shared.generated.resources.ic_lucide_plus
 import com.belonozhko.notetakingapp.presentation.theme.TextSecondary
 import notetakingapp.shared.generated.resources.common_back
-import notetakingapp.shared.generated.resources.common_search
 import notetakingapp.shared.generated.resources.folder_add_note_text
 import notetakingapp.shared.generated.resources.folder_note_date_placeholder
 import notetakingapp.shared.generated.resources.folder_screen_default_title
@@ -120,13 +118,6 @@ fun FolderScreen(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
-                    }
-                    IconButton(onClick = { /* TODO: Действие для поиска */ }) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_lucide_search),
-                            contentDescription = stringResource(Res.string.common_search),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
