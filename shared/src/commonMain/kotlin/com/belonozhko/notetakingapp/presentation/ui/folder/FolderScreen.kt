@@ -261,18 +261,6 @@ fun NoteCard(
                 overflow = TextOverflow.Ellipsis
             )
 
-//            // 3. Картинка (если есть в моковых данных)
-//            if (note.imageUrl != null) {
-//                Spacer(modifier = Modifier.height(12.dp))
-//                Box(
-//                    modifier = Modifier
-//                        .fillMaxWidth()
-//                        .height(100.dp)
-//                        .clip(RoundedCornerShape(8.dp))
-//                        .background(Color(0xFFE0E0E0))
-//                )
-//            }
-
             Spacer(modifier = Modifier.height(16.dp))
 
             Row(
