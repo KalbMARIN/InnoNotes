@@ -21,8 +21,19 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "com.belonozhko.notetakingapp"
+            packageName = "InnoNotes"
             packageVersion = "1.0.0"
+
+            macOS {
+                bundleID = "com.belonozhko.notetakingapp"
+                iconFile.set(project.file("icons/app_icon.icns"))
+            }
+            windows {
+                iconFile.set(project.file("icons/app_icon.ico"))
+            }
+            linux {
+                iconFile.set(project.file("icons/app_icon.png"))
+            }
         }
     }
 }

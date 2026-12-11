@@ -1,20 +1,21 @@
 package com.belonozhko.notetakingapp
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
-import com.belonozhko.notetakingapp.theme.AppTheme
-import com.belonozhko.notetakingapp.ui.onboarding.OnboardingScreen
+import com.belonozhko.notetakingapp.di.appModules
+import com.belonozhko.notetakingapp.presentation.navigation.AppNavigation
+import com.belonozhko.notetakingapp.presentation.theme.AppTheme
+import org.koin.compose.KoinApplication
+import org.koin.dsl.koinConfiguration
 
 @Composable
-@Preview
 fun App() {
-    AppTheme {
-        // Вызываем наш новый экран
-        OnboardingScreen(
-            onGoogleSignInClick = {
-                // Сюда мы позже добавим логику Firebase Auth
-                println("Кнопка Google нажата!")
-            }
-        )
+    KoinApplication(
+        configuration = koinConfiguration {
+            modules(appModules)
+        }
+    ) {
+        AppTheme {
+            AppNavigation()
+        }
     }
 }

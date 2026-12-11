@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.ksp)
 }
 
 kotlin {
@@ -39,13 +41,44 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation(libs.androidx.room.runtime)
+            implementation(libs.androidx.sqlite.bundled)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.koin.core)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(libs.navigation.compose)
+            implementation(libs.coil.compose)
+
+            val supabaseVersion = "3.0.0"
+            implementation(project.dependencies.platform("io.github.jan-tennert.supabase:bom:$supabaseVersion"))
+            implementation("io.github.jan-tennert.supabase:auth-kt")
+            implementation("io.github.jan-tennert.supabase:postgrest-kt")
+            implementation("io.ktor:ktor-client-cio:3.5.2")
+            api("org.jetbrains.kotlinx:kotlinx-datetime:0.5.0!!")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+        }
+
+        jvmTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+            // Нативная часть Skiko: без неё ресурсы Compose не читаются в тестах (LocalizedTextTest)
+            implementation(compose.desktop.currentOs)
+        }
+
+        jvmMain.dependencies {
+            // Убираем красные предупреждения логгера
+            implementation("org.slf4j:slf4j-simple:2.0.19")
+
+            // Дублируем datetime для JVM, чтобы исправить ClassNotFoundException
+            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.5.0!!")
         }
     }
 }
 
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
+    add("kspAndroid", libs.androidx.room.compiler)
+    add("kspJvm", libs.androidx.room.compiler)
 }

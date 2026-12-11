@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Иллюстрация онбординга, стиль B (плоский пастельный), вектор вместо растра 220 px. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="220dp"
+    android:height="220dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path
+        android:pathData="M24 40h22l6 7h40a6 6 0 0 1 6 6v30a6 6 0 0 1 -6 6H24a6 6 0 0 1 -6-6V46a6 6 0 0 1 6-6z"
+        android:fillColor="#D6FFDE" />
+    <path
+        android:pathData="M30 48h20l6 7h40a6 6 0 0 1 6 6v28a6 6 0 0 1 -6 6H30a6 6 0 0 1 -6-6V54a6 6 0 0 1 6-6z"
+        android:fillColor="#FFD6E5" />
+    <path
+        android:pathData="M36 56h20l6 7h40a6 6 0 0 1 6 6v26a6 6 0 0 1 -6 6H36a6 6 0 0 1 -6-6V62a6 6 0 0 1 6-6z"
+        android:fillColor="#6B4EFF" />
+    <path
+        android:pathData="M46.5,78H71.5A2.5,2.5 0 0,1 74,80.5V80.5A2.5,2.5 0 0,1 71.5,83H46.5A2.5,2.5 0 0,1 44,80.5V80.5A2.5,2.5 0 0,1 46.5,78Z"
+        android:fillColor="#D6D6FF" />
+</vector>
