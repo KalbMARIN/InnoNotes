@@ -422,6 +422,16 @@ fun FolderCardPlaceholder(
                 .background(semiTransparentPrimary, RoundedCornerShape(10))
         )
 
+        // Общая папка: «лист», выглядывающий из-за выреза, закрашен, и на нём значок с людьми.
+        if (folder.isShared) {
+            SharedCorner(
+                scale = scale,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = (-8 * scale).dp, y = (12 * scale).dp)
+            )
+        }
+
 
         Card(
             shape = FolderShape(),
@@ -461,14 +471,6 @@ fun FolderCardPlaceholder(
                             modifier = Modifier.size((24 * scale).dp)
                         )
                     }
-                    if (folder.isShared) {
-                        Spacer(modifier = Modifier.weight(1f))
-                        // Ближе к правому краю папки: отступ карточки 24dp, значок заходит в него наполовину.
-                        SharedBadge(
-                            scale = scale,
-                            modifier = Modifier.offset(x = (12 * scale).dp)
-                        )
-                    }
                 }
                 Spacer(Modifier.weight(1f))
                 Text(
@@ -492,25 +494,34 @@ fun FolderCardPlaceholder(
     }
 }
 
-/** Значок общей папки: несколько человек вместо надписи «Общая». Подпись — для скринридера. */
+/**
+ * Закрашенный «лист» за вырезом папки со значком общей папки. Лист того же размера, что и задние листы
+ * (100 на 160 единиц карточки), видна только его полоска над вырезом — значок стоит по её центру.
+ */
 @Composable
-private fun SharedBadge(scale: Float, modifier: Modifier = Modifier) {
+private fun SharedCorner(scale: Float, modifier: Modifier = Modifier) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val description = stringResource(Res.string.folder_shared_badge)
     Box(
-        contentAlignment = Alignment.Center,
         modifier = modifier
-            .size((32 * scale).dp)
-            .clip(CircleShape)
-            .background(primaryColor.copy(alpha = 0.1f))
+            .size((100 * scale).dp)
+            .background(primaryColor.copy(alpha = 0.18f), RoundedCornerShape(10))
             .semantics { contentDescription = description }
     ) {
-        Icon(
-            painter = painterResource(Res.drawable.ic_lucide_users),
-            contentDescription = null,
-            tint = primaryColor,
-            modifier = Modifier.size((18 * scale).dp)
-        )
+        // Видимая полоска: правая половина листа, высота до верхнего края выреза (32 - 12 = 20 единиц).
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .size(width = (52 * scale).dp, height = (20 * scale).dp)
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_lucide_users),
+                contentDescription = null,
+                tint = primaryColor,
+                modifier = Modifier.size((14 * scale).dp)
+            )
+        }
     }
 }
 
