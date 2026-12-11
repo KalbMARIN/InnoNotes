@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 108 108">
   <!-- Вариант для desktop и старых Android: скруглённый квадрат, лист крупнее. -->
   <rect x="4" y="4" width="100" height="100" rx="22" fill="#6B4EFF"/>
-  <g transform="translate(54 54) scale(1.05) translate(-56.5 -54)">
+  <g transform="translate(54 54) scale(1.05) translate(-52.1 -54)">
     <path d="M42 33 h22 l12 12 v30 a5 5 0 0 1 -5 5 h-29 a5 5 0 0 1 -5 -5 v-37 a5 5 0 0 1 5 -5z" fill="#FFFFFF" fill-opacity="0.35"/>
     <path d="M37 28 h22 l12 12 v30 a5 5 0 0 1 -5 5 h-29 a5 5 0 0 1 -5 -5 v-37 a5 5 0 0 1 5 -5z" fill="#FFFFFF"/>
     <path d="M59 28 v8 a4 4 0 0 0 4 4 h8 z" fill="#C9BFFF"/>

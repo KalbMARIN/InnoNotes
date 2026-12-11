@@ -8,11 +8,11 @@
     android:viewportHeight="108">
     <!-- Лист уменьшен и центрирован, чтобы не прижиматься к краям маски лаунчера. -->
     <group
-        android:pivotX="56.5"
+        android:pivotX="54"
         android:pivotY="54"
         android:scaleX="0.78"
         android:scaleY="0.78"
-        android:translateX="-2.5">
+        android:translateX="2">
         <path
             android:fillColor="#FFFFFF"
             android:fillAlpha="0.35"
