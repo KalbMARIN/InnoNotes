@@ -20,7 +20,6 @@ class FolderRepositoryImpl(
     private val remote: FolderRemoteDataSource
 ) : FolderRepository {
 
-    // 1. UI читает только из локальной БД
     override fun getAllFolders(): Flow<List<Folder>> {
         return folderDao.getAllFolders().map { entities ->
             entities.map { it.toDomain() }
@@ -29,8 +28,8 @@ class FolderRepositoryImpl(
 
     override suspend fun getFolder(id: Long): Folder? = folderDao.getFolderById(id)?.toDomain()
 
-    // 2. Скачиваем список из облака и делаем кэш его копией:
-    // папки, которых на сервере больше нет (удалены или доступ забрали), уходят вместе с заметками.
+    // Кэш становится копией серверного списка: папки, которых на сервере больше нет
+    // (удалены или доступ забрали), уходят вместе с заметками.
     override suspend fun syncFolders(): Result<Unit> {
         val dtos = try {
             remote.fetchAll()
@@ -62,7 +61,7 @@ class FolderRepositoryImpl(
         value?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() }
             ?: System.currentTimeMillis()
 
-    // 3. Создаем в облаке -> сохраняем локально с облачным ID.
+    // Сначала облако, затем Room с серверным id.
     // Без сети папку не сохраняем: локальный id потом совпал бы с чужим id из облака.
     // Настоящий offline-first (UUID на клиенте + очередь отправки) — отдельной задачей.
     override suspend fun insertFolder(folder: Folder) {
@@ -80,7 +79,6 @@ class FolderRepositoryImpl(
         folderDao.upsertFolder(folder.toEntity().copy(id = serverId, ownerId = ownerId, memberCount = 0))
     }
 
-    // 4. Удаляем в облаке -> удаляем локально.
     // Без сети ничего не трогаем: иначе каскадом пропадут заметки,
     // а при следующей синхронизации папка вернётся из облака пустой.
     override suspend fun deleteFolderById(id: Long) {

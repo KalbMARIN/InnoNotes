@@ -140,7 +140,6 @@ val presentationModule = module {
     viewModel { AuthViewModel(signInUseCase = get(), signUpUseCase = get()) }
 }
 
-// Совместный доступ к папкам: отдельный модуль, чтобы не пересекаться с правками папок и заметок.
 val sharingModule = module {
     single<SharingRemoteDataSource> { SupabaseSharingRemoteDataSource(supabase = get()) }
     single<SharingRepository> { SharingRepositoryImpl(remote = get()) }

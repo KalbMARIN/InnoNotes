@@ -73,7 +73,6 @@ fun AppNavigation() {
             AuthScreen(
                 viewModel = viewModel,
                 onAuthSuccess = {
-                    // При успешном входе переходим на Main и очищаем Auth из стека
                     navController.navigate(Screen.Main.route) {
                         popUpTo(Screen.Auth.route) { inclusive = true }
                     }

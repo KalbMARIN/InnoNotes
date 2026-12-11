@@ -184,7 +184,6 @@ fun MainScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        // Нижней панели нет: её пункты ничего не делали. «+» — обычная кнопка в правом нижнем углу.
         floatingActionButtonPosition = FabPosition.End,
         floatingActionButton = {
             val primaryShadowColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
@@ -440,7 +439,6 @@ fun FolderCardPlaceholder(
 private fun SharedCorner(scale: Float, modifier: Modifier = Modifier) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val description = stringResource(Res.string.folder_shared_badge)
-    // Квадратная подложка, иконка по центру.
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier

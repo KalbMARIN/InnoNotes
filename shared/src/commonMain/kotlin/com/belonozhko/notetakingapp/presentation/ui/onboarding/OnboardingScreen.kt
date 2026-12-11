@@ -112,8 +112,7 @@ fun OnboardingScreen(
                 .weight(1f)
                 .fillMaxWidth()
         ) { position ->
-            // Картинка и подпись — одна группа по центру: раньше подпись прижималась к точкам,
-            // а между ней и картинкой оставалась пустота на полэкрана.
+            // Картинка и подпись — одна группа по центру, без пустоты между ними.
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
