@@ -53,7 +53,6 @@ import notetakingapp.shared.generated.resources.ic_lucide_plus
 import com.belonozhko.notetakingapp.presentation.theme.TextSecondary
 import notetakingapp.shared.generated.resources.common_back
 import notetakingapp.shared.generated.resources.folder_add_note_text
-import notetakingapp.shared.generated.resources.folder_note_date_placeholder
 import notetakingapp.shared.generated.resources.folder_screen_default_title
 import notetakingapp.shared.generated.resources.share_title
 import org.jetbrains.compose.resources.getString
