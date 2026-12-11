@@ -15,6 +15,7 @@ import notetakingapp.shared.generated.resources.auth_confirm_email
 import notetakingapp.shared.generated.resources.error_empty_fields
 import notetakingapp.shared.generated.resources.error_sign_in
 import notetakingapp.shared.generated.resources.error_sign_up
+import notetakingapp.shared.generated.resources.error_unknown
 import org.jetbrains.compose.resources.getString
 
 class AuthViewModel(
@@ -47,7 +48,7 @@ class AuthViewModel(
             result.onSuccess {
                 _state.update { it.copy(isLoading = false, isSuccess = true) }
             }.onFailure { exception ->
-                val backendError = exception.message ?: "Unknown"
+                val backendError = exception.message ?: getString(Res.string.error_unknown)
                 val errorMsg = getString(Res.string.error_sign_in, backendError)
                 _state.update { it.copy(isLoading = false, error = errorMsg) }
             }
@@ -77,7 +78,7 @@ class AuthViewModel(
                         }
                 }
             }.onFailure { exception ->
-                val backendError = exception.message ?: "Unknown"
+                val backendError = exception.message ?: getString(Res.string.error_unknown)
                 val errorMsg = getString(Res.string.error_sign_up, backendError)
                 _state.update { it.copy(isLoading = false, error = errorMsg) }
             }

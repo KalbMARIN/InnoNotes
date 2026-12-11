@@ -5,5 +5,5 @@ data class NoteUiModel(
     val folderId: Long,
     val title: String,
     val previewText: String,
-    val displayDate: String
+    val displayDate: UiText
 )

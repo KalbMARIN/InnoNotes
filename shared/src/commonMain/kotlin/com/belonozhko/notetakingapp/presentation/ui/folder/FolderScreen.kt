@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.belonozhko.notetakingapp.presentation.model.NoteUiModel
+import com.belonozhko.notetakingapp.presentation.model.asString
 import com.belonozhko.notetakingapp.presentation.note_list.NoteListState
 import notetakingapp.shared.generated.resources.Res
 import org.jetbrains.compose.resources.painterResource
@@ -267,7 +268,7 @@ fun NoteCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = note.displayDate,
+                    text = note.displayDate.asString(),
                     fontSize = 12.sp,
                     color = TextSecondary
                 )

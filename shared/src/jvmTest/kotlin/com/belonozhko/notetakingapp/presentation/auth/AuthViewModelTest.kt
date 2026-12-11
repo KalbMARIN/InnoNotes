@@ -5,6 +5,9 @@ import com.belonozhko.notetakingapp.domain.usecase.auth.SignInUseCase
 import com.belonozhko.notetakingapp.domain.usecase.auth.SignUpUseCase
 import com.belonozhko.notetakingapp.testutil.FakeAuthRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -12,6 +15,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import notetakingapp.shared.generated.resources.Res
 import notetakingapp.shared.generated.resources.auth_confirm_email
+import java.util.Locale
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -72,5 +76,28 @@ class AuthViewModelTest {
         vm.onEmailChange("a@b.cd")
 
         assertNull(vm.state.value.infoMessage)
+    }
+
+    @Test
+    fun `sign-in failure without a message shows a localized unknown error`() = runTest {
+        val originalLocale = Locale.getDefault()
+        Locale.setDefault(Locale.ENGLISH)
+        try {
+            auth.signInResult = Result.failure(RuntimeException())
+            vm.onEmailChange("a@b.c"); vm.onPasswordChange("secret1")
+
+            vm.signIn()
+
+            // Строку из ресурсов читают на реальном IO-диспетчере, поэтому ждём её.
+            val error = withContext(Dispatchers.Default) {
+                withTimeout(5_000) {
+                    while (vm.state.value.error == null) delay(10)
+                    vm.state.value.error
+                }
+            }
+            assertEquals("Sign-in error: Unknown error", error)
+        } finally {
+            Locale.setDefault(originalLocale)
+        }
     }
 }

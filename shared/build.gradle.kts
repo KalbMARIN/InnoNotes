@@ -63,6 +63,8 @@ kotlin {
 
         jvmTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)
+            // Нативная часть Skiko: без неё ресурсы Compose не читаются в тестах (LocalizedTextTest)
+            implementation(compose.desktop.currentOs)
         }
 
         jvmMain.dependencies {
