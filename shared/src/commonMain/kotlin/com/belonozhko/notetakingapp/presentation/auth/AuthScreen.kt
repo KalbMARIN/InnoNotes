@@ -1,7 +1,6 @@
 package com.belonozhko.notetakingapp.presentation.auth
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -87,10 +86,10 @@ fun AuthScreen(
             .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 48.dp),
-        verticalArrangement = Arrangement.Center,
+        // Форма сверху с постоянным отступом: при открытой клавиатуре поля и кнопка остаются на месте.
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.height(48.dp))
+        Spacer(modifier = Modifier.height(96.dp))
 
         // Название как на онбординге, чтобы экран входа не выглядел безымянной формой.
         Text(
@@ -164,7 +163,10 @@ fun AuthScreen(
                 viewModel.signIn()
             }),
             trailingIcon = {
-                IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+                IconButton(
+                    onClick = { isPasswordVisible = !isPasswordVisible },
+                    enabled = !state.isLoading
+                ) {
                     Icon(
                         painter = painterResource(
                             if (isPasswordVisible) Res.drawable.ic_lucide_eye_off else Res.drawable.ic_lucide_eye
@@ -189,7 +191,11 @@ fun AuthScreen(
             shape = fieldShape,
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = Color.White
+                contentColor = Color.White,
+                // Во время входа кнопка выключена, но остаётся фиолетовой: на сером фоне белый спиннер не виден,
+                // а другого признака загрузки на экране нет.
+                disabledContainerColor = if (state.isLoading) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                disabledContentColor = if (state.isLoading) Color.White else Color.Unspecified
             ),
             modifier = Modifier
                 .fillMaxWidth()

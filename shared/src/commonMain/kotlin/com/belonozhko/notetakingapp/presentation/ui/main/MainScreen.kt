@@ -282,7 +282,7 @@ fun MainScreen(
                 onRefresh = onRefresh,
                 modifier = Modifier.fillMaxSize()
             ) {
-                if (state.folders.isEmpty() && !state.isRefreshing) {
+                if (state.showEmptyState) {
                     EmptyFolders()
                 } else {
                     FoldersGrid(
@@ -479,7 +479,8 @@ fun FolderCardPlaceholder(
                     text = folder.displayDate,
                     color = TextSecondary,
                     fontSize = 12.sp,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

@@ -2,6 +2,7 @@ package com.belonozhko.notetakingapp.testutil
 
 import com.belonozhko.notetakingapp.domain.model.Folder
 import com.belonozhko.notetakingapp.domain.repository.FolderRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -31,8 +32,12 @@ class FakeFolderRepository(
     var syncCalls = 0
         private set
 
+    /** Если задан, синхронизация ждёт его завершения — так проверяется состояние «обновление идёт». */
+    var syncGate: CompletableDeferred<Unit>? = null
+
     override suspend fun syncFolders(): Result<Unit> {
         syncCalls++
+        syncGate?.await()
         return syncResult
     }
 }

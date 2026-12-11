@@ -12,6 +12,7 @@ import com.belonozhko.notetakingapp.domain.usecase.folder.SyncFoldersUseCase
 import com.belonozhko.notetakingapp.testutil.FakeAuthRepository
 import com.belonozhko.notetakingapp.testutil.FakeLocalCacheRepository
 import com.belonozhko.notetakingapp.testutil.FakeFolderRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -187,5 +188,37 @@ class MainViewModelTest {
         assertEquals(listOf(1L), folderRepository.folders.value.map { it.id })
         assertEquals(listOf(1L), viewModel.state.value.folders.map { it.id })
         assertNull(viewModel.state.value.deleteErrorMessage)
+    }
+
+    @Test
+    fun `empty hint is hidden until the first sync finishes`() {
+        val gate = CompletableDeferred<Unit>()
+        folderRepository.syncGate = gate
+
+        val viewModel = createViewModel()
+        assertFalse(viewModel.state.value.showEmptyState)
+
+        gate.complete(Unit)
+        assertTrue(viewModel.state.value.showEmptyState)
+    }
+
+    @Test
+    fun `empty hint stays on screen during pull to refresh`() {
+        val viewModel = createViewModel()
+        folderRepository.syncGate = CompletableDeferred()
+
+        viewModel.refresh()
+
+        assertTrue(viewModel.state.value.isRefreshing)
+        assertTrue(viewModel.state.value.showEmptyState)
+    }
+
+    @Test
+    fun `no empty hint when there are folders`() {
+        folderRepository.folders.value = listOf(folder(id = 1, ownerId = "u1"))
+
+        val viewModel = createViewModel()
+
+        assertFalse(viewModel.state.value.showEmptyState)
     }
 }

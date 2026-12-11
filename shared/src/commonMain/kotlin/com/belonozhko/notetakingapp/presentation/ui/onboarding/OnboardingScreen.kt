@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -121,7 +123,11 @@ fun OnboardingScreen(
                     painter = painterResource(pages[position].imageRes),
                     // Картинка декоративная: подпись под ней читается отдельно.
                     contentDescription = null,
-                    modifier = Modifier.size(220.dp)
+                    // На низких экранах и с крупным шрифтом картинка сжимается, а подпись не обрезается.
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .sizeIn(maxWidth = 220.dp, maxHeight = 220.dp)
+                        .aspectRatio(1f)
                 )
 
                 Spacer(modifier = Modifier.height(32.dp))
