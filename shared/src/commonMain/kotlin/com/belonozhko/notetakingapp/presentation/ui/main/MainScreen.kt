@@ -463,7 +463,11 @@ fun FolderCardPlaceholder(
                     }
                     if (folder.isShared) {
                         Spacer(modifier = Modifier.weight(1f))
-                        SharedBadge(scale = scale)
+                        // Ближе к правому краю папки: отступ карточки 24dp, значок заходит в него наполовину.
+                        SharedBadge(
+                            scale = scale,
+                            modifier = Modifier.offset(x = (12 * scale).dp)
+                        )
                     }
                 }
                 Spacer(Modifier.weight(1f))
@@ -490,12 +494,12 @@ fun FolderCardPlaceholder(
 
 /** Значок общей папки: несколько человек вместо надписи «Общая». Подпись — для скринридера. */
 @Composable
-private fun SharedBadge(scale: Float) {
+private fun SharedBadge(scale: Float, modifier: Modifier = Modifier) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val description = stringResource(Res.string.folder_shared_badge)
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier
+        modifier = modifier
             .size((32 * scale).dp)
             .clip(CircleShape)
             .background(primaryColor.copy(alpha = 0.1f))
