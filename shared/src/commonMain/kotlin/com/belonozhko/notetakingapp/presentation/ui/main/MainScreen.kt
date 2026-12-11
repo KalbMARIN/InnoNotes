@@ -183,6 +183,7 @@ fun MainScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        // Нижней панели нет намеренно: её пункты ничего не делали. «+» — обычная кнопка справа внизу.
         floatingActionButtonPosition = FabPosition.End,
         floatingActionButton = {
             val primaryShadowColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)

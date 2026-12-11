@@ -19,6 +19,7 @@ class FolderRepositoryImpl(
     private val remote: FolderRemoteDataSource
 ) : FolderRepository {
 
+    // UI читает только из Room; облако лишь наполняет кэш.
     override fun getAllFolders(): Flow<List<Folder>> {
         return folderDao.getAllFolders().map { entities ->
             entities.map { it.toDomain() }
