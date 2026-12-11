@@ -38,7 +38,7 @@
     <string name="account_menu_desc">Account</string>
     <string name="main_header_title">My notes</string>
     <string name="main_empty_title">No folders yet</string>
-    <string name="main_empty_hint">Tap “+” below to create your first folder for notes</string>
+    <string name="main_empty_hint">Press “+” below to create your first folder for notes</string>
 
     <string name="folder_screen_default_title">Folder name</string>
     <string name="folder_add_note_text">New note</string>
@@ -48,6 +48,7 @@
     <string name="error_empty_fields">Fill in all fields</string>
     <string name="error_sign_in">Sign-in error: %1$s</string>
     <string name="error_sign_up">Sign-up error: %1$s</string>
+    <string name="error_unknown">Unknown error</string>
 
     <string name="email_hint">Email</string>
     <string name="password_hint">Password</string>

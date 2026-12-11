@@ -48,6 +48,7 @@
     <string name="error_empty_fields">Заполните все поля</string>
     <string name="error_sign_in">Ошибка входа: %1$s</string>
     <string name="error_sign_up">Ошибка регистрации: %1$s</string>
+    <string name="error_unknown">Неизвестная ошибка</string>
 
     <string name="email_hint">Email</string>
     <string name="password_hint">Пароль</string>
