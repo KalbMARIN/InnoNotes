@@ -53,7 +53,7 @@
     <string name="email_hint">Email</string>
     <string name="password_hint">Password</string>
     <string name="btn_sign_in">Sign in</string>
-    <string name="btn_sign_up">Create an account with these details</string>
+    <string name="btn_sign_up">Create account</string>
     <string name="auth_subtitle">Sign in to sync your notes\nacross devices</string>
     <string name="auth_show_password">Show password</string>
     <string name="auth_hide_password">Hide password</string>
@@ -87,6 +87,8 @@
     <string name="note_date_yesterday">Yesterday, %1$s</string>
     <string name="note_date_day_month">%2$s %1$d</string>
     <string name="note_date_day_month_year">%2$s %1$d, %3$d</string>
+    <string name="time_12h_am">%1$d:%2$s AM</string>
+    <string name="time_12h_pm">%1$d:%2$s PM</string>
     <string name="month_short_1">Jan</string>
     <string name="month_short_2">Feb</string>
     <string name="month_short_3">Mar</string>
