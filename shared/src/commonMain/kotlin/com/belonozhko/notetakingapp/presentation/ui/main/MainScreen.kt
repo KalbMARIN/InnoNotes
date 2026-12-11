@@ -422,16 +422,6 @@ fun FolderCardPlaceholder(
                 .background(semiTransparentPrimary, RoundedCornerShape(10))
         )
 
-        // Общая папка: «лист», выглядывающий из-за выреза, закрашен, и на нём значок с людьми.
-        if (folder.isShared) {
-            SharedCorner(
-                scale = scale,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = (-8 * scale).dp, y = (12 * scale).dp)
-            )
-        }
-
 
         Card(
             shape = FolderShape(),
@@ -448,11 +438,11 @@ fun FolderCardPlaceholder(
                 .clip(FolderShape())
                 .clickable { onFolderClick() }
         ) {
+          Box(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier.padding((24 * scale).dp)
             ) {
 
-                // Бейдж — в ряду с кругом, по центру круга: выше его обрезал бы вырез папки.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -490,38 +480,39 @@ fun FolderCardPlaceholder(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            // Общая папка: подложка в правом верхнем углу под вырезом. Внешний угол обрезается формой папки
+            // и повторяет её скругление, внутренний — мягкий.
+            if (folder.isShared) {
+                SharedCorner(
+                    scale = scale,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = (32 * scale).dp)
+                )
+            }
+          }
         }
     }
 }
 
-/**
- * Закрашенный «лист» за вырезом папки со значком общей папки. Лист того же размера, что и задние листы
- * (100 на 160 единиц карточки), видна только его полоска над вырезом — значок стоит по её центру.
- */
+/** Подложка со значком общей папки в правом верхнем углу карточки. Подпись — для скринридера. */
 @Composable
 private fun SharedCorner(scale: Float, modifier: Modifier = Modifier) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val description = stringResource(Res.string.folder_shared_badge)
     Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
-            .size((100 * scale).dp)
-            .background(primaryColor.copy(alpha = 0.18f), RoundedCornerShape(10))
+            .size(width = (56 * scale).dp, height = (44 * scale).dp)
+            .background(primaryColor.copy(alpha = 0.12f), RoundedCornerShape(bottomStart = (20 * scale).dp))
             .semantics { contentDescription = description }
     ) {
-        // Видимая полоска: правая половина листа, высота до верхнего края выреза (32 - 12 = 20 единиц).
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .size(width = (52 * scale).dp, height = (20 * scale).dp)
-        ) {
-            Icon(
-                painter = painterResource(Res.drawable.ic_lucide_users),
-                contentDescription = null,
-                tint = primaryColor,
-                modifier = Modifier.size((14 * scale).dp)
-            )
-        }
+        Icon(
+            painter = painterResource(Res.drawable.ic_lucide_users),
+            contentDescription = null,
+            tint = primaryColor,
+            modifier = Modifier.size((20 * scale).dp)
+        )
     }
 }
 
