@@ -51,6 +51,7 @@ class MainViewModel(
             _state.update {
                 it.copy(
                     isRefreshing = false,
+                    hasSynced = true,
                     refreshError = if (result.isFailure) Res.string.error_refresh_failed else null
                 )
             }

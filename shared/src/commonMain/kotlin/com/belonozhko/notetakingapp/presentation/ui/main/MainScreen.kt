@@ -55,7 +55,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -77,7 +87,12 @@ import notetakingapp.shared.generated.resources.ic_lucide_settings
 import notetakingapp.shared.generated.resources.ic_lucide_user
 import notetakingapp.shared.generated.resources.main_dialog_label_folder_name
 import notetakingapp.shared.generated.resources.main_dialog_title_new_folder
-import notetakingapp.shared.generated.resources.main_folder_type_label
+import notetakingapp.shared.generated.resources.ic_lucide_folder
+import notetakingapp.shared.generated.resources.ic_lucide_folder_plus
+import notetakingapp.shared.generated.resources.main_empty_hint
+import notetakingapp.shared.generated.resources.main_empty_title
+import notetakingapp.shared.generated.resources.nav_notes
+import notetakingapp.shared.generated.resources.nav_settings
 import notetakingapp.shared.generated.resources.main_header_title
 import com.belonozhko.notetakingapp.presentation.theme.IconInactive
 import com.belonozhko.notetakingapp.presentation.theme.TextSecondary
@@ -129,13 +144,25 @@ fun MainScreen(
             title = { Text(stringResource(Res.string.main_dialog_title_new_folder)) },
             text = {
                 Column {
+                    val focusRequester = remember { FocusRequester() }
+                    // Диалог открывают, чтобы сразу ввести имя: ставим курсор в поле.
+                    LaunchedEffect(Unit) { focusRequester.requestFocus() }
                     OutlinedTextField(
                         value = state.newFolderName,
                         onValueChange = onFolderNameChange,
                         label = { Text(stringResource(Res.string.main_dialog_label_folder_name)) },
                         singleLine = true,
                         isError = state.errorMessage != null,
-                        modifier = Modifier.fillMaxWidth()
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Sentences,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(onDone = {
+                            if (state.newFolderName.isNotBlank()) onAddFolderClick()
+                        }),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(focusRequester)
                     )
                     state.errorMessage?.let { error ->
                         Spacer(modifier = Modifier.height(8.dp))
@@ -148,11 +175,10 @@ fun MainScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    if (state.newFolderName.isNotBlank()) {
-                        onAddFolderClick()
-                    }
-                }) {
+                TextButton(
+                    onClick = onAddFolderClick,
+                    enabled = state.newFolderName.isNotBlank()
+                ) {
                     Text(stringResource(Res.string.common_create))
                 }
             },
@@ -225,7 +251,7 @@ fun MainScreen(
                     IconButton(onClick = { /* TODO */ }) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_lucide_notebook_pen),
-                            contentDescription = null,
+                            contentDescription = stringResource(Res.string.nav_notes),
                             tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(24.dp)
                         )
@@ -236,7 +262,7 @@ fun MainScreen(
                     IconButton(onClick = { /* TODO */ }) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_lucide_settings),
-                            contentDescription = null,
+                            contentDescription = stringResource(Res.string.nav_settings),
                             tint = IconInactive,
                             modifier = Modifier.size(24.dp)
                         )
@@ -256,10 +282,14 @@ fun MainScreen(
                 onRefresh = onRefresh,
                 modifier = Modifier.fillMaxSize()
             ) {
-                FoldersGrid(
-                    folders = state.folders,
-                    onFolderClick = onFolderClick
-                )
+                if (state.showEmptyState) {
+                    EmptyFolders()
+                } else {
+                    FoldersGrid(
+                        folders = state.folders,
+                        onFolderClick = onFolderClick
+                    )
+                }
             }
         }
     }
@@ -411,32 +441,47 @@ fun FolderCardPlaceholder(
                 modifier = Modifier.padding((24 * scale).dp)
             ) {
 
-                Box(
-                    modifier = Modifier
-                        .size((52 * scale).dp)
-                        .clip(CircleShape)
-                        .background(folderColor)
-                )
+                // Бейдж — в ряду с кругом, по центру круга: выше его обрезал бы вырез папки.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size((52 * scale).dp)
+                            .clip(CircleShape)
+                            .background(folderColor)
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_lucide_folder),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.size((24 * scale).dp)
+                        )
+                    }
+                    if (folder.isShared) {
+                        Spacer(modifier = Modifier.weight(1f))
+                        SharedBadge()
+                    }
+                }
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = folder.name,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
-                    color = Color(0xFF1E1E2D)
+                    color = Color(0xFF1E1E2D),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                // Бейдж стоит в строке подписи: в правом верхнем углу его обрезал бы вырез папки.
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(Res.string.main_folder_type_label),
-                        color = TextSecondary,
-                        fontSize = 12.sp
-                    )
-                    if (folder.isShared) {
-                        Spacer(modifier = Modifier.width(8.dp))
-                        SharedBadge()
-                    }
-                }
+                Text(
+                    text = folder.displayDate,
+                    color = TextSecondary,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
@@ -456,4 +501,49 @@ private fun SharedBadge() {
             .background(primaryColor.copy(alpha = 0.1f))
             .padding(horizontal = 8.dp, vertical = 2.dp)
     )
+}
+
+/** Пустой экран без папок: объясняет, что делать дальше, вместо пустого фона. */
+@Composable
+private fun EmptyFolders() {
+    // Прокрутка нужна, чтобы pull-to-refresh срабатывал и на пустом экране.
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 32.dp, vertical = 96.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        val primaryColor = MaterialTheme.colorScheme.primary
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(80.dp)
+                .clip(CircleShape)
+                .background(primaryColor.copy(alpha = 0.1f))
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_lucide_folder_plus),
+                contentDescription = null,
+                tint = primaryColor,
+                modifier = Modifier.size(36.dp)
+            )
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        Text(
+            text = stringResource(Res.string.main_empty_title),
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+            color = MaterialTheme.colorScheme.onBackground,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(Res.string.main_empty_hint),
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            color = TextSecondary,
+            textAlign = TextAlign.Center
+        )
+    }
 }
