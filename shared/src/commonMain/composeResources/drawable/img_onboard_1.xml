@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Иллюстрация онбординга, стиль B (плоский пастельный), вектор вместо растра 220 px. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="220dp"
+    android:height="220dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path
+        android:pathData="M72,30A14,14 0 1,0 100,30A14,14 0 1,0 72,30Z"
+        android:fillColor="#FFFAD6" />
+    <path
+        android:pathData="M38,26H74A8,8 0 0,1 82,34V86A8,8 0 0,1 74,94H38A8,8 0 0,1 30,86V34A8,8 0 0,1 38,26Z"
+        android:fillColor="#6B4EFF" />
+    <path
+        android:pathData="M44,26H76A6,6 0 0,1 82,32V88A6,6 0 0,1 76,94H44A6,6 0 0,1 38,88V32A6,6 0 0,1 44,26Z"
+        android:fillColor="#D6D6FF" />
+    <path
+        android:pathData="M48.5,40H71.5A2.5,2.5 0 0,1 74,42.5V42.5A2.5,2.5 0 0,1 71.5,45H48.5A2.5,2.5 0 0,1 46,42.5V42.5A2.5,2.5 0 0,1 48.5,40Z"
+        android:fillColor="#6B4EFF" />
+    <path
+        android:pathData="M48.5,52H65.5A2.5,2.5 0 0,1 68,54.5V54.5A2.5,2.5 0 0,1 65.5,57H48.5A2.5,2.5 0 0,1 46,54.5V54.5A2.5,2.5 0 0,1 48.5,52Z"
+        android:fillColor="#9990FF" />
+    <path
+        android:pathData="M48.5,64H69.5A2.5,2.5 0 0,1 72,66.5V66.5A2.5,2.5 0 0,1 69.5,69H48.5A2.5,2.5 0 0,1 46,66.5V66.5A2.5,2.5 0 0,1 48.5,64Z"
+        android:fillColor="#9990FF" />
+    <path
+        android:pathData="M88 52l8 4-18 36-9 4 1-10z"
+        android:fillColor="#FFD6E5" />
+    <path
+        android:pathData="M88 52l8 4-3 6-8-4z"
+        android:fillColor="#292150" />
+</vector>

@@ -8,6 +8,9 @@ object DatabaseContextHolder {
     lateinit var applicationContext: Context
         private set
 
+    val isInitialized: Boolean
+        get() = ::applicationContext.isInitialized
+
     fun init(context: Context) {
         applicationContext = context.applicationContext
     }

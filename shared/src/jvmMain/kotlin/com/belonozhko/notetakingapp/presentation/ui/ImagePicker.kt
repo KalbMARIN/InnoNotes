@@ -2,6 +2,9 @@ package com.belonozhko.notetakingapp.presentation.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import notetakingapp.shared.generated.resources.Res
+import notetakingapp.shared.generated.resources.image_picker_title
+import org.jetbrains.compose.resources.stringResource
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
@@ -16,12 +19,13 @@ actual class ImagePickerLauncher(
 
 @Composable
 actual fun rememberImagePicker(onImagePicked: (String?) -> Unit): ImagePickerLauncher {
-    return remember {
+    val title = stringResource(Res.string.image_picker_title)
+    return remember(title) {
         ImagePickerLauncher(
             onLaunch = {
                 val dialog = FileDialog(
                     null as Frame?,
-                    "Выберите картинку",
+                    title,
                     FileDialog.LOAD
                 ).apply {
                     file = "*.jpg;*.jpeg;*.png;*.webp"

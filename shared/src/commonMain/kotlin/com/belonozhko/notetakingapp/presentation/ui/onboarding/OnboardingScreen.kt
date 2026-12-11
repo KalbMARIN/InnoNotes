@@ -2,7 +2,6 @@ package com.belonozhko.notetakingapp.presentation.ui.onboarding
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -23,35 +24,38 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
 import notetakingapp.shared.generated.resources.Res
+import com.belonozhko.notetakingapp.presentation.theme.IconInactive
 import notetakingapp.shared.generated.resources.img_onboard_1
 import notetakingapp.shared.generated.resources.img_onboard_2
 import notetakingapp.shared.generated.resources.img_onboard_3
 import notetakingapp.shared.generated.resources.img_onboard_4
-import notetakingapp.shared.generated.resources.onboarding_continue_google
+import notetakingapp.shared.generated.resources.onboarding_start
 import notetakingapp.shared.generated.resources.onboarding_page1_title
 import notetakingapp.shared.generated.resources.onboarding_page2_title
 import notetakingapp.shared.generated.resources.onboarding_page3_title
 import notetakingapp.shared.generated.resources.onboarding_page4_title
+import notetakingapp.shared.generated.resources.onboarding_page_indicator
 import notetakingapp.shared.generated.resources.onboarding_welcome_inno
 import notetakingapp.shared.generated.resources.onboarding_welcome_notes
 import notetakingapp.shared.generated.resources.onboarding_welcome_text
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-
 
 @Composable
 fun OnboardingScreen(
@@ -77,7 +81,6 @@ fun OnboardingScreen(
     )
 
     val pagerState = rememberPagerState(pageCount = { pages.size })
-    val coroutineScope = rememberCoroutineScope()
 
     Column(
         modifier = Modifier
@@ -86,25 +89,20 @@ fun OnboardingScreen(
             .padding(top = 88.dp, bottom = 48.dp, start = 24.dp, end = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
         Text(
             text = buildAnnotatedString {
                 append(stringResource(Res.string.onboarding_welcome_text))
                 withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.primary)) {
                     append(stringResource(Res.string.onboarding_welcome_inno))
                 }
-                withStyle(style = SpanStyle(color = Color.Black)) {
-                    append(stringResource(Res.string.onboarding_welcome_notes))
-                }
+                append(stringResource(Res.string.onboarding_welcome_notes))
             },
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
-            lineHeight = 32.sp
+            lineHeight = 32.sp,
+            color = MaterialTheme.colorScheme.onBackground
         )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
 
         HorizontalPager(
             state = pagerState,
@@ -112,70 +110,84 @@ fun OnboardingScreen(
                 .weight(1f)
                 .fillMaxWidth()
         ) { position ->
+            // Картинка и подпись — одна группа по центру, без пустоты между ними.
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
                 modifier = Modifier.fillMaxSize()
             ) {
-
                 Image(
                     painter = painterResource(pages[position].imageRes),
-                    contentDescription = pages[position].title,
-                    modifier = Modifier.size(220.dp)
+                    // Картинка декоративная: подпись под ней читается отдельно.
+                    contentDescription = null,
+                    // На низких экранах и с крупным шрифтом картинка сжимается, а подпись не обрезается.
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .sizeIn(maxWidth = 220.dp, maxHeight = 220.dp)
+                        .aspectRatio(1f)
                 )
 
-                Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.height(32.dp))
 
                 Text(
-                    modifier = Modifier.padding(horizontal = 48.dp),
+                    modifier = Modifier.padding(horizontal = 24.dp),
                     text = pages[position].title,
                     fontSize = 20.sp,
+                    lineHeight = 28.sp,
                     fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    // Ровные строки без «висящего» последнего слова.
+                    style = TextStyle(lineBreak = LineBreak.Heading)
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(48.dp))
-
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center
-        ) {
-            repeat(pages.size) { iteration ->
-                val color = if (pagerState.currentPage == iteration) MaterialTheme.colorScheme.primary else Color.LightGray
-                Box(
-                    modifier = Modifier
-                        .padding(4.dp)
-                        .size(12.dp)
-                        .clip(CircleShape)
-                        .background(color)
-                        .clickable {
-                            coroutineScope.launch {
-                                pagerState.animateScrollToPage(iteration)
-                            }
-                        }
-                )
-            }
-        }
+        PageIndicator(pageCount = pages.size, currentPage = pagerState.currentPage)
 
         Spacer(modifier = Modifier.height(32.dp))
-
 
         Button(
             onClick = onContinueClicked,
             modifier = Modifier
-                .width(266.dp)
-                .height(56.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-            shape = RoundedCornerShape(28.dp)
+                .fillMaxWidth()
+                .height(52.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = Color.White
+            ),
+            shape = RoundedCornerShape(16.dp)
         ) {
             Text(
-                text = stringResource(Res.string.onboarding_continue_google),
+                text = stringResource(Res.string.onboarding_start),
                 fontSize = 16.sp,
-                color = Color.White
+                fontWeight = FontWeight.Bold
             )
         }
-        Spacer(modifier = Modifier.height(24.dp))
+    }
+}
+
+/**
+ * Индикатор страниц: активная — вытянутая фиолетовая, остальные — точки.
+ * Страницы листаются свайпом, поэтому точки не кликабельные: цель касания 12dp была бы слишком мелкой.
+ */
+@Composable
+private fun PageIndicator(pageCount: Int, currentPage: Int) {
+    val description = stringResource(Res.string.onboarding_page_indicator, currentPage + 1, pageCount)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.clearAndSetSemantics { contentDescription = description }
+    ) {
+        repeat(pageCount) { index ->
+            val isActive = index == currentPage
+            Box(
+                modifier = Modifier
+                    .height(8.dp)
+                    .width(if (isActive) 24.dp else 8.dp)
+                    .clip(CircleShape)
+                    .background(if (isActive) MaterialTheme.colorScheme.primary else IconInactive.copy(alpha = 0.5f))
+            )
+        }
     }
 }
