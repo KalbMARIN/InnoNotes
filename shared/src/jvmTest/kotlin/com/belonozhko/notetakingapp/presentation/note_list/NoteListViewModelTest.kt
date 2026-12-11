@@ -6,7 +6,6 @@ import com.belonozhko.notetakingapp.domain.usecase.auth.GetCurrentUserIdUseCase
 import com.belonozhko.notetakingapp.domain.usecase.folder.GetFolderUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.DeleteNoteUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.GetNotesByFolderUseCase
-import com.belonozhko.notetakingapp.domain.usecase.note.InsertNoteUseCase
 import com.belonozhko.notetakingapp.domain.usecase.note.SyncNotesUseCase
 import com.belonozhko.notetakingapp.testutil.FakeAuthRepository
 import com.belonozhko.notetakingapp.testutil.FakeFolderRepository
@@ -46,7 +45,6 @@ class NoteListViewModelTest {
 
     private fun createViewModel() = NoteListViewModel(
         getNotesByFolderUseCase = GetNotesByFolderUseCase(noteRepository),
-        insertNoteUseCase = InsertNoteUseCase(noteRepository),
         deleteNoteUseCase = DeleteNoteUseCase(noteRepository),
         syncNotesUseCase = SyncNotesUseCase(noteRepository),
         getFolderUseCase = GetFolderUseCase(folderRepository),

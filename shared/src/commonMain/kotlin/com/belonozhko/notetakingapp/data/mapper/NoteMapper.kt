@@ -14,8 +14,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.decodeFromJsonElement
 
-
-
 fun NoteWithBlocks.toDomain(): Note {
     return Note(
         id = note.id,
@@ -62,7 +60,6 @@ fun NoteBlock.toEntity(noteId: Long): NoteBlockEntity {
         )
     }
 }
-
 
 fun Note.toEntity(): NoteEntity {
     return NoteEntity(

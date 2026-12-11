@@ -1,7 +1,6 @@
 package com.belonozhko.notetakingapp.data.local.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -20,9 +19,6 @@ interface NoteDao {
     @Transaction
     @Query("SELECT * FROM notes WHERE folderId = :folderId ORDER BY updatedAt DESC")
     fun getNotesByFolder(folderId: Long): Flow<List<NoteWithBlocks>>
-
-    @Delete
-    suspend fun deleteNote(note: NoteEntity)
 
     @Query("DELETE FROM notes WHERE id = :id")
     suspend fun deleteNoteById(id: Long)

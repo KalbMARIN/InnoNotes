@@ -7,7 +7,6 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import kotlinx.coroutines.Dispatchers
 
-
 fun buildAppDatabase(builder: RoomDatabase.Builder<AppDatabase>): AppDatabase {
     return builder
         .addMigrations(MIGRATION_1_2)
@@ -56,7 +55,6 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         connection.execSQL("ALTER TABLE `notes` DROP COLUMN `content`")
     }
 }
-
 
 expect fun createPlatformDatabaseBuilder(): RoomDatabase.Builder<AppDatabase>
 

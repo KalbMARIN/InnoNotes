@@ -53,12 +53,10 @@ import notetakingapp.shared.generated.resources.ic_lucide_plus
 import com.belonozhko.notetakingapp.presentation.theme.TextSecondary
 import notetakingapp.shared.generated.resources.common_back
 import notetakingapp.shared.generated.resources.folder_add_note_text
-import notetakingapp.shared.generated.resources.folder_note_date_placeholder
 import notetakingapp.shared.generated.resources.folder_screen_default_title
 import notetakingapp.shared.generated.resources.share_title
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -260,18 +258,6 @@ fun NoteCard(
                 maxLines = 8,
                 overflow = TextOverflow.Ellipsis
             )
-
-//            // 3. Картинка (если есть в моковых данных)
-//            if (note.imageUrl != null) {
-//                Spacer(modifier = Modifier.height(12.dp))
-//                Box(
-//                    modifier = Modifier
-//                        .fillMaxWidth()
-//                        .height(100.dp)
-//                        .clip(RoundedCornerShape(8.dp))
-//                        .background(Color(0xFFE0E0E0))
-//                )
-//            }
 
             Spacer(modifier = Modifier.height(16.dp))
 

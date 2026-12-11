@@ -129,15 +129,9 @@ class MainViewModel(
         _state.update { it.copy(deleteErrorMessage = null) }
     }
 
-    fun dismissError() {
-        _state.update { it.copy(errorMessage = null) }
-    }
-
     fun signOut() {
         viewModelScope.launch {
             signOutUseCase()
         }
     }
-
-
 }

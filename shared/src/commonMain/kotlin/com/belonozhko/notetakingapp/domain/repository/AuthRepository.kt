@@ -2,7 +2,6 @@ package com.belonozhko.notetakingapp.domain.repository
 
 import kotlinx.coroutines.flow.Flow
 
-
 enum class AuthStatus { LOADING, AUTHENTICATED, UNAUTHENTICATED }
 
 /** Итог регистрации: сразу вошли или Supabase ждёт подтверждения почты (сессии нет). */

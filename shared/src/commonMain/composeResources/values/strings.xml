@@ -9,7 +9,6 @@
     <string name="button_add_image">Добавить картинку</string>
 
     <string name="note_block_text_placeholder">Начните писать…</string>
-    <string name="note_block_image_placeholder">Картинка: %1$s</string>
 
     <string name="error_empty_folder_name">Имя папки не может быть пустым</string>
     <string name="error_folder_save_failed">Не удалось создать папку. Проверьте подключение к интернету.</string>
@@ -43,7 +42,6 @@
 
     <string name="folder_screen_default_title">Название папки</string>
     <string name="folder_add_note_text">Новая заметка</string>
-    <string name="folder_note_date_placeholder">22.09.2022</string>
 
     <string name="content_description_delete_block">Убрать картинку</string>
 

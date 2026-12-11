@@ -1,7 +1,6 @@
 package com.belonozhko.notetakingapp.data.local.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
@@ -37,9 +36,6 @@ interface FolderDao {
 
     @Query("SELECT * FROM folders WHERE id = :id")
     suspend fun getFolderById(id: Long): FolderEntity?
-
-    @Delete
-    suspend fun deleteFolder(folder: FolderEntity)
 
     @Query("DELETE FROM folders WHERE id = :id")
     suspend fun deleteFolderById(id: Long)

@@ -70,7 +70,6 @@ fun AuthScreen(
     val focusManager = LocalFocusManager.current
     var isPasswordVisible by rememberSaveable { mutableStateOf(false) }
 
-    // Автоматический переход при успешной авторизации
     LaunchedEffect(state.isSuccess) {
         if (state.isSuccess) {
             onAuthSuccess()

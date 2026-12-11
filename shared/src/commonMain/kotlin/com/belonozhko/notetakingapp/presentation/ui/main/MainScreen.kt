@@ -91,7 +91,6 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-
 object FolderConfig {
     val backgroundColor = Color.White
     val cornerRadius = 24.dp
@@ -184,7 +183,7 @@ fun MainScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        // Нижней панели нет: её пункты ничего не делали. «+» — обычная кнопка в правом нижнем углу.
+        // Нижней панели нет намеренно: её пункты ничего не делали. «+» — обычная кнопка справа внизу.
         floatingActionButtonPosition = FabPosition.End,
         floatingActionButton = {
             val primaryShadowColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
@@ -303,8 +302,6 @@ fun FoldersGrid(
     folders: List<FolderUiModel>,
     onFolderClick: (Long) -> Unit
 ) {
-
-
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         contentPadding = PaddingValues(16.dp),
@@ -336,13 +333,11 @@ fun FolderCardPlaceholder(
     )
     val folderColor = cardColors[(folder.id % cardColors.size).toInt()]
 
-
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
     ) {
-
         val scale = maxWidth.value / 160f
 
         Box(
@@ -361,7 +356,6 @@ fun FolderCardPlaceholder(
                 .rotate(-10f)
                 .background(semiTransparentPrimary, RoundedCornerShape(10))
         )
-
 
         Card(
             shape = FolderShape(),
@@ -382,7 +376,6 @@ fun FolderCardPlaceholder(
             Column(
                 modifier = Modifier.padding((24 * scale).dp)
             ) {
-
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -440,7 +433,6 @@ fun FolderCardPlaceholder(
 private fun SharedCorner(scale: Float, modifier: Modifier = Modifier) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val description = stringResource(Res.string.folder_shared_badge)
-    // Квадратная подложка, иконка по центру.
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier

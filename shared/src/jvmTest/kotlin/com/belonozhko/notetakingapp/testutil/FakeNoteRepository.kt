@@ -43,10 +43,6 @@ class FakeNoteRepository(
         }
     }
 
-    override suspend fun deleteNote(note: Note) {
-        deleteNoteById(note.id)
-    }
-
     override suspend fun deleteNoteById(id: Long) {
         notes.value = notes.value.filterNot { it.id == id }
     }

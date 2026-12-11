@@ -19,7 +19,6 @@ import com.belonozhko.notetakingapp.presentation.auth.AuthScreen
 import com.belonozhko.notetakingapp.presentation.auth.AuthViewModel
 import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailEffect
 
-
 import com.belonozhko.notetakingapp.presentation.ui.main.MainViewModel
 import com.belonozhko.notetakingapp.presentation.note_list.NoteListViewModel
 import com.belonozhko.notetakingapp.presentation.note_detail.NoteDetailViewModel
@@ -28,10 +27,8 @@ import com.belonozhko.notetakingapp.presentation.ui.main.MainScreen
 import com.belonozhko.notetakingapp.presentation.share.ShareViewModel
 import com.belonozhko.notetakingapp.presentation.ui.share.ShareScreen
 
-
 import com.belonozhko.notetakingapp.presentation.ui.note_detail.NoteDetailScreen
 import com.belonozhko.notetakingapp.presentation.ui.onboarding.OnboardingScreen
-
 
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -73,7 +70,6 @@ fun AppNavigation() {
             AuthScreen(
                 viewModel = viewModel,
                 onAuthSuccess = {
-                    // При успешном входе переходим на Main и очищаем Auth из стека
                     navController.navigate(Screen.Main.route) {
                         popUpTo(Screen.Auth.route) { inclusive = true }
                     }
@@ -84,7 +80,6 @@ fun AppNavigation() {
         composable(route = Screen.Main.route) {
             val viewModel = koinViewModel<MainViewModel>()
             val state by viewModel.state.collectAsState()
-
 
             MainScreen(
                 state = state,
@@ -111,7 +106,6 @@ fun AppNavigation() {
                 parameters = { parametersOf(folderId) }
             )
             val state by viewModel.state.collectAsState()
-
 
             FolderScreen(
                 state = state,

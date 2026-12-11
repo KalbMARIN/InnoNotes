@@ -23,8 +23,6 @@ interface NoteRepository {
      */
     suspend fun insertNote(note: Note)
 
-    suspend fun deleteNote(note: Note)
-
     /** @throws com.belonozhko.notetakingapp.domain.exceptions.NoteDeleteException облако недоступно */
     suspend fun deleteNoteById(id: Long)
 }
