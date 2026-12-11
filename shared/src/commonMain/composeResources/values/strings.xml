@@ -1,78 +1,103 @@
 <resources>
 
-    <string name="common_cancel">Отмена</string>
-    <string name="common_create">Создать</string>
-    <string name="common_save">Сохранить</string>
-    <string name="common_back">Назад</string>
-    <string name="common_add">Добавить</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_create">Create</string>
+    <string name="common_save">Save</string>
+    <string name="common_back">Back</string>
+    <string name="common_add">Add</string>
 
-    <string name="button_add_image">Добавить картинку</string>
+    <string name="button_add_image">Add image</string>
 
-    <string name="note_block_text_placeholder">Начните писать…</string>
+    <string name="note_block_text_placeholder">Start writing…</string>
 
-    <string name="error_empty_folder_name">Имя папки не может быть пустым</string>
-    <string name="error_folder_save_failed">Не удалось создать папку. Проверьте подключение к интернету.</string>
-    <string name="error_folder_delete_failed">Не удалось удалить папку. Проверьте подключение к интернету.</string>
-    <string name="error_empty_note_title">Заголовок заметки не может быть пустым</string>
+    <string name="error_empty_folder_name">Folder name can’t be empty</string>
+    <string name="error_folder_save_failed">Couldn’t create the folder. Check your internet connection.</string>
+    <string name="error_folder_delete_failed">Couldn’t delete the folder. Check your internet connection.</string>
+    <string name="error_empty_note_title">Note title can’t be empty</string>
 
-    <string name="note_detail_title_new">Новая заметка</string>
-    <string name="note_detail_title_edit">Редактирование</string>
-    <string name="note_detail_label_title">Заголовок</string>
-    <string name="note_detail_label_content">Текст заметки</string>
-    <string name="note_detail_image_desc">Картинка</string>
-    <string name="note_detail_saving">Сохранение…</string>
+    <string name="note_detail_title_new">New note</string>
+    <string name="note_detail_title_edit">Edit note</string>
+    <string name="note_detail_label_title">Title</string>
+    <string name="note_detail_label_content">Note text</string>
+    <string name="note_detail_image_desc">Image</string>
+    <string name="note_detail_saving">Saving…</string>
 
-    <string name="onboarding_page1_title">Записывай мысли и идеи</string>
-    <string name="onboarding_page2_title">Организуй идеи в папки</string>
-    <string name="onboarding_page3_title">Делись заметками с другими</string>
-    <string name="onboarding_page_indicator">Страница %1$d из %2$d</string>
-    <string name="onboarding_page4_title">Работай с заметками даже офлайн</string>
+    <string name="onboarding_page1_title">Capture your thoughts and ideas</string>
+    <string name="onboarding_page2_title">Organize ideas into folders</string>
+    <string name="onboarding_page3_title">Share notes with others</string>
+    <string name="onboarding_page_indicator">Page %1$d of %2$d</string>
+    <string name="onboarding_page4_title">Work with notes even offline</string>
 
-    <string name="onboarding_welcome_text">Добро пожаловать\nв&#160;</string>
+    <string name="onboarding_welcome_text">Welcome\nto&#160;</string>
     <string name="onboarding_welcome_inno">Inno</string>
     <string name="onboarding_welcome_notes">Notes!</string>
-    <string name="onboarding_start">Начать</string>
+    <string name="onboarding_start">Get started</string>
 
-    <string name="main_dialog_title_new_folder">Новая папка</string>
-    <string name="main_dialog_label_folder_name">Имя папки</string>
-    <string name="account_menu_desc">Аккаунт</string>
-    <string name="main_header_title">Мои заметки</string>
-    <string name="main_empty_title">Пока нет папок</string>
-    <string name="main_empty_hint">Нажмите «+» внизу, чтобы создать первую папку для заметок</string>
+    <string name="main_dialog_title_new_folder">New folder</string>
+    <string name="main_dialog_label_folder_name">Folder name</string>
+    <string name="account_menu_desc">Account</string>
+    <string name="main_header_title">My notes</string>
+    <string name="main_empty_title">No folders yet</string>
+    <string name="main_empty_hint">Tap “+” below to create your first folder for notes</string>
 
-    <string name="folder_screen_default_title">Название папки</string>
-    <string name="folder_add_note_text">Новая заметка</string>
+    <string name="folder_screen_default_title">Folder name</string>
+    <string name="folder_add_note_text">New note</string>
 
-    <string name="content_description_delete_block">Убрать картинку</string>
+    <string name="content_description_delete_block">Remove image</string>
 
-    <string name="error_empty_fields">Заполните все поля</string>
-    <string name="error_sign_in">Ошибка входа: %1$s</string>
-    <string name="error_sign_up">Ошибка регистрации: %1$s</string>
+    <string name="error_empty_fields">Fill in all fields</string>
+    <string name="error_sign_in">Sign-in error: %1$s</string>
+    <string name="error_sign_up">Sign-up error: %1$s</string>
 
     <string name="email_hint">Email</string>
-    <string name="password_hint">Пароль</string>
-    <string name="btn_sign_in">Войти</string>
-    <string name="btn_sign_up">Создать аккаунт с этими данными</string>
-    <string name="auth_subtitle">Войдите, чтобы заметки синхронизировались\nмежду устройствами</string>
-    <string name="auth_show_password">Показать пароль</string>
-    <string name="auth_hide_password">Скрыть пароль</string>
+    <string name="password_hint">Password</string>
+    <string name="btn_sign_in">Sign in</string>
+    <string name="btn_sign_up">Create an account with these details</string>
+    <string name="auth_subtitle">Sign in to sync your notes\nacross devices</string>
+    <string name="auth_show_password">Show password</string>
+    <string name="auth_hide_password">Hide password</string>
 
-    <string name="action_sign_out">Выйти</string>
-    <string name="auth_confirm_email">Мы отправили письмо для подтверждения. Подтвердите почту и войдите.</string>
-    <string name="error_note_save_failed">Не удалось сохранить заметку. Проверьте подключение к интернету.</string>
-    <string name="error_note_unavailable">Заметка больше недоступна: её удалили или у вас забрали доступ. Скопируйте текст, чтобы не потерять его.</string>
-    <string name="error_refresh_failed">Не удалось обновить. Проверьте подключение к интернету.</string>
-    <string name="image_unavailable">Изображение доступно только на устройстве автора</string>
-    <string name="folder_shared_badge">Общая папка</string>
-    <string name="share_title">Поделиться папкой</string>
-    <string name="share_email_hint">Email участника</string>
-    <string name="share_add">Добавить</string>
-    <string name="share_remove">Убрать</string>
-    <string name="share_members_empty">Пока никого нет</string>
-    <string name="share_error_user_not_found">Пользователь с таким email не найден</string>
-    <string name="share_error_self">Нельзя поделиться папкой с самим собой</string>
-    <string name="share_error_already_member">Этот пользователь уже участник папки</string>
-    <string name="share_error_not_owner">Делиться папкой может только владелец</string>
-    <string name="share_error_network">Не удалось поделиться. Проверьте подключение к интернету.</string>
-    <string name="share_error_server">Не удалось поделиться. Попробуйте ещё раз позже.</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="auth_confirm_email">We’ve sent you a confirmation email. Confirm your address, then sign in.</string>
+    <string name="error_note_save_failed">Couldn’t save the note. Check your internet connection.</string>
+    <string name="error_note_unavailable">This note is no longer available: it was deleted or your access was removed. Copy the text so you don’t lose it.</string>
+    <string name="error_refresh_failed">Couldn’t refresh. Check your internet connection.</string>
+    <string name="image_unavailable">This image is only available on the author’s device</string>
+    <string name="folder_shared_badge">Shared folder</string>
+    <string name="share_title">Share folder</string>
+    <string name="share_email_hint">Member’s email</string>
+    <string name="share_add">Add</string>
+    <string name="share_remove">Remove</string>
+    <string name="share_members_empty">No one here yet</string>
+    <string name="share_error_user_not_found">No user with this email</string>
+    <string name="share_error_self">You can’t share a folder with yourself</string>
+    <string name="share_error_already_member">This user is already a member of the folder</string>
+    <string name="share_error_not_owner">Only the owner can share this folder</string>
+    <string name="share_error_network">Couldn’t share. Check your internet connection.</string>
+    <string name="share_error_server">Couldn’t share. Try again later.</string>
+
+    <string name="folder_no_notes">No notes</string>
+    <plurals name="folder_note_count">
+        <item quantity="one">%1$d note</item>
+        <item quantity="other">%1$d notes</item>
+    </plurals>
+
+    <string name="note_date_today">Today, %1$s</string>
+    <string name="note_date_yesterday">Yesterday, %1$s</string>
+    <string name="note_date_day_month">%2$s %1$d</string>
+    <string name="note_date_day_month_year">%2$s %1$d, %3$d</string>
+    <string name="month_short_1">Jan</string>
+    <string name="month_short_2">Feb</string>
+    <string name="month_short_3">Mar</string>
+    <string name="month_short_4">Apr</string>
+    <string name="month_short_5">May</string>
+    <string name="month_short_6">Jun</string>
+    <string name="month_short_7">Jul</string>
+    <string name="month_short_8">Aug</string>
+    <string name="month_short_9">Sep</string>
+    <string name="month_short_10">Oct</string>
+    <string name="month_short_11">Nov</string>
+    <string name="month_short_12">Dec</string>
+
+    <string name="image_picker_title">Choose an image</string>
 </resources>

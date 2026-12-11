@@ -1,0 +1,105 @@
+<resources>
+
+    <string name="common_cancel">Отмена</string>
+    <string name="common_create">Создать</string>
+    <string name="common_save">Сохранить</string>
+    <string name="common_back">Назад</string>
+    <string name="common_add">Добавить</string>
+
+    <string name="button_add_image">Добавить картинку</string>
+
+    <string name="note_block_text_placeholder">Начните писать…</string>
+
+    <string name="error_empty_folder_name">Имя папки не может быть пустым</string>
+    <string name="error_folder_save_failed">Не удалось создать папку. Проверьте подключение к интернету.</string>
+    <string name="error_folder_delete_failed">Не удалось удалить папку. Проверьте подключение к интернету.</string>
+    <string name="error_empty_note_title">Заголовок заметки не может быть пустым</string>
+
+    <string name="note_detail_title_new">Новая заметка</string>
+    <string name="note_detail_title_edit">Редактирование</string>
+    <string name="note_detail_label_title">Заголовок</string>
+    <string name="note_detail_label_content">Текст заметки</string>
+    <string name="note_detail_image_desc">Картинка</string>
+    <string name="note_detail_saving">Сохранение…</string>
+
+    <string name="onboarding_page1_title">Записывай мысли и идеи</string>
+    <string name="onboarding_page2_title">Организуй идеи в папки</string>
+    <string name="onboarding_page3_title">Делись заметками с другими</string>
+    <string name="onboarding_page_indicator">Страница %1$d из %2$d</string>
+    <string name="onboarding_page4_title">Работай с заметками даже офлайн</string>
+
+    <string name="onboarding_welcome_text">Добро пожаловать\nв&#160;</string>
+    <string name="onboarding_welcome_inno">Inno</string>
+    <string name="onboarding_welcome_notes">Notes!</string>
+    <string name="onboarding_start">Начать</string>
+
+    <string name="main_dialog_title_new_folder">Новая папка</string>
+    <string name="main_dialog_label_folder_name">Имя папки</string>
+    <string name="account_menu_desc">Аккаунт</string>
+    <string name="main_header_title">Мои заметки</string>
+    <string name="main_empty_title">Пока нет папок</string>
+    <string name="main_empty_hint">Нажмите «+» внизу, чтобы создать первую папку для заметок</string>
+
+    <string name="folder_screen_default_title">Название папки</string>
+    <string name="folder_add_note_text">Новая заметка</string>
+
+    <string name="content_description_delete_block">Убрать картинку</string>
+
+    <string name="error_empty_fields">Заполните все поля</string>
+    <string name="error_sign_in">Ошибка входа: %1$s</string>
+    <string name="error_sign_up">Ошибка регистрации: %1$s</string>
+
+    <string name="email_hint">Email</string>
+    <string name="password_hint">Пароль</string>
+    <string name="btn_sign_in">Войти</string>
+    <string name="btn_sign_up">Создать аккаунт с этими данными</string>
+    <string name="auth_subtitle">Войдите, чтобы заметки синхронизировались\nмежду устройствами</string>
+    <string name="auth_show_password">Показать пароль</string>
+    <string name="auth_hide_password">Скрыть пароль</string>
+
+    <string name="action_sign_out">Выйти</string>
+    <string name="auth_confirm_email">Мы отправили письмо для подтверждения. Подтвердите почту и войдите.</string>
+    <string name="error_note_save_failed">Не удалось сохранить заметку. Проверьте подключение к интернету.</string>
+    <string name="error_note_unavailable">Заметка больше недоступна: её удалили или у вас забрали доступ. Скопируйте текст, чтобы не потерять его.</string>
+    <string name="error_refresh_failed">Не удалось обновить. Проверьте подключение к интернету.</string>
+    <string name="image_unavailable">Изображение доступно только на устройстве автора</string>
+    <string name="folder_shared_badge">Общая папка</string>
+    <string name="share_title">Поделиться папкой</string>
+    <string name="share_email_hint">Email участника</string>
+    <string name="share_add">Добавить</string>
+    <string name="share_remove">Убрать</string>
+    <string name="share_members_empty">Пока никого нет</string>
+    <string name="share_error_user_not_found">Пользователь с таким email не найден</string>
+    <string name="share_error_self">Нельзя поделиться папкой с самим собой</string>
+    <string name="share_error_already_member">Этот пользователь уже участник папки</string>
+    <string name="share_error_not_owner">Делиться папкой может только владелец</string>
+    <string name="share_error_network">Не удалось поделиться. Проверьте подключение к интернету.</string>
+    <string name="share_error_server">Не удалось поделиться. Попробуйте ещё раз позже.</string>
+
+    <string name="folder_no_notes">Нет заметок</string>
+    <plurals name="folder_note_count">
+        <item quantity="one">%1$d заметка</item>
+        <item quantity="few">%1$d заметки</item>
+        <item quantity="many">%1$d заметок</item>
+        <item quantity="other">%1$d заметки</item>
+    </plurals>
+
+    <string name="note_date_today">Сегодня, %1$s</string>
+    <string name="note_date_yesterday">Вчера, %1$s</string>
+    <string name="note_date_day_month">%1$d %2$s</string>
+    <string name="note_date_day_month_year">%1$d %2$s %3$d</string>
+    <string name="month_short_1">янв</string>
+    <string name="month_short_2">фев</string>
+    <string name="month_short_3">мар</string>
+    <string name="month_short_4">апр</string>
+    <string name="month_short_5">мая</string>
+    <string name="month_short_6">июн</string>
+    <string name="month_short_7">июл</string>
+    <string name="month_short_8">авг</string>
+    <string name="month_short_9">сен</string>
+    <string name="month_short_10">окт</string>
+    <string name="month_short_11">ноя</string>
+    <string name="month_short_12">дек</string>
+
+    <string name="image_picker_title">Выберите картинку</string>
+</resources>
