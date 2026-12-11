@@ -463,7 +463,7 @@ fun FolderCardPlaceholder(
                     }
                     if (folder.isShared) {
                         Spacer(modifier = Modifier.weight(1f))
-                        SharedBadge()
+                        SharedBadge(scale = scale)
                     }
                 }
                 Spacer(Modifier.weight(1f))
@@ -490,13 +490,13 @@ fun FolderCardPlaceholder(
 
 /** Значок общей папки: несколько человек вместо надписи «Общая». Подпись — для скринридера. */
 @Composable
-private fun SharedBadge() {
+private fun SharedBadge(scale: Float) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val description = stringResource(Res.string.folder_shared_badge)
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(32.dp)
+            .size((32 * scale).dp)
             .clip(CircleShape)
             .background(primaryColor.copy(alpha = 0.1f))
             .semantics { contentDescription = description }
@@ -505,7 +505,7 @@ private fun SharedBadge() {
             painter = painterResource(Res.drawable.ic_lucide_users),
             contentDescription = null,
             tint = primaryColor,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size((18 * scale).dp)
         )
     }
 }

@@ -61,7 +61,10 @@ interface NoteDao {
         recountFolderNotes(folderId)
     }
 
-    /** Новая заметка: сохраняем её и сразу увеличиваем число заметок на карточке папки. */
+    /**
+     * Новая заметка: сохраняем её и сразу увеличиваем число заметок на карточке папки.
+     * Вызывать только для заметки, только что созданной на сервере: для существующей счётчик вырастет ложно.
+     */
     @Transaction
     suspend fun insertNewNoteWithBlocks(note: NoteEntity, blocks: List<NoteBlockEntity>): Long {
         val id = upsertNoteWithBlocks(note, blocks)

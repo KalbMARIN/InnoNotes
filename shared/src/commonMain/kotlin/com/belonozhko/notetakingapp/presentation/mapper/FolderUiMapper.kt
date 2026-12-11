@@ -16,6 +16,7 @@ fun Folder.toUi(currentUserId: String?): FolderUiModel {
 
 /** «Нет заметок», «1 заметка», «3 заметки», «5 заметок». Интерфейс пока только на русском. */
 fun formatNoteCount(count: Int): String {
+    require(count >= 0) { "Число заметок не может быть отрицательным: $count" }
     if (count == 0) return "Нет заметок"
     val lastTwo = count % 100
     val last = count % 10
